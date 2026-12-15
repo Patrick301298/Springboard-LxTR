@@ -3,14 +3,15 @@ import { useId, type ComponentProps } from "react";
 interface FormFieldProps extends ComponentProps<"input"> {
   label: string;
   errors?: string[];
+  hint?: string;
 }
 
-export function FormField({ label, errors, ...input }: FormFieldProps) {
+export function FormField({ label, errors, hint, ...input }: FormFieldProps) {
   const id = useId();
-  const errorId = `${id}-error`;
+  const noteId = `${id}-note`;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
@@ -18,14 +19,20 @@ export function FormField({ label, errors, ...input }: FormFieldProps) {
         id={id}
         required
         aria-invalid={errors ? true : undefined}
-        aria-describedby={errors ? errorId : undefined}
-        className="rounded-md border border-current/20 bg-transparent px-3 py-2 aria-invalid:border-red-600"
+        aria-describedby={errors || hint ? noteId : undefined}
+        className="field py-2.5"
         {...input}
       />
-      {errors && (
-        <p id={errorId} role="alert" className="text-sm text-red-600 dark:text-red-400">
+      {errors ? (
+        <p id={noteId} role="alert" className="text-sm text-danger">
           {errors.join(" ")}
         </p>
+      ) : (
+        hint && (
+          <p id={noteId} className="text-sm text-muted">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );

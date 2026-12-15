@@ -17,7 +17,7 @@ export function RoleSelect({ value, onValueChange, ...props }: RoleSelectProps) 
         const role = ROLES.find((candidate) => candidate === event.target.value);
         if (role) onValueChange(role);
       }}
-      className="rounded-md border border-current/20 bg-background px-2 py-2 text-sm disabled:opacity-50"
+      className="field text-sm disabled:opacity-50"
       {...props}
     >
       {ROLES.map((role) => (

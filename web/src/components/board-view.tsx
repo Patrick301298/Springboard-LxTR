@@ -2,10 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { BoardCanvas } from "@/components/board-canvas";
+import { BoardError } from "@/components/board-error";
 import { BoardHeader } from "@/components/board-header";
 import { BoardNotFound } from "@/components/board-not-found";
 import { ErrorText } from "@/components/error-text";
 import { ApiError } from "@/lib/api-client";
+import { boardColorStyle } from "@/lib/board-color";
 import { boardQuery } from "@/lib/board-query";
 
 export function BoardView({ boardId }: { boardId: string }) {
@@ -20,11 +22,11 @@ export function BoardView({ boardId }: { boardId: string }) {
   const canEdit = board.role !== "viewer";
 
   return (
-    <>
+    <div style={boardColorStyle(boardId)} className="board-ground flex flex-1 flex-col p-4 sm:p-6">
       <BoardHeader board={board} />
-      <ErrorText error={error} />
-      {board.lists.length === 0 && !canEdit && <p className="opacity-70">Board này chưa có list nào.</p>}
+      <BoardError error={error} />
+      {board.lists.length === 0 && !canEdit && <p>Board này chưa có list nào.</p>}
       <BoardCanvas boardId={boardId} lists={board.lists} labels={board.labels} canEdit={canEdit} />
-    </>
+    </div>
   );
 }

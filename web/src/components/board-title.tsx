@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IconButton } from "@/components/icon-button";
 import { InlineForm } from "@/components/inline-form";
 import { useRenameBoard } from "@/hooks/use-board-mutation";
 import type { Board } from "@/types/board";
@@ -16,7 +17,7 @@ export function BoardTitle({ board }: { board: Board }) {
 
   if (renaming) {
     return (
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm rounded-xl bg-sunken p-3 text-foreground">
         <InlineForm
           mutation={renameBoard}
           label="Tên board"
@@ -31,17 +32,11 @@ export function BoardTitle({ board }: { board: Board }) {
   }
 
   return (
-    <div className="flex min-w-0 items-baseline gap-3">
-      <h1 className="text-2xl font-semibold wrap-anywhere">{board.name}</h1>
+    <div className="flex min-w-0 items-center gap-1.5">
+      <span aria-hidden className="mr-1.5 size-5 shrink-0 rounded-md bg-(--board)" />
+      <h1 className="text-2xl font-bold wrap-anywhere">{board.name}</h1>
       {board.role !== "viewer" && (
-        <button
-          type="button"
-          onClick={() => setRenaming(true)}
-          aria-label="Đổi tên board"
-          className="shrink-0 text-sm opacity-70 hover:underline hover:opacity-100"
-        >
-          Sửa
-        </button>
+        <IconButton icon="pencil" aria-label="Đổi tên board" onClick={() => setRenaming(true)} />
       )}
     </div>
   );

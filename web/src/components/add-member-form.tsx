@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type SubmitEvent } from "react";
+import { Button } from "@/components/button";
 import { ErrorText } from "@/components/error-text";
 import { RoleSelect } from "@/components/role-select";
 import { useAddMember } from "@/hooks/use-members";
@@ -20,7 +21,7 @@ export function AddMemberForm({ boardId }: { boardId: string }) {
 
   return (
     <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <input
           name="email"
           type="email"
@@ -31,16 +32,12 @@ export function AddMemberForm({ boardId }: { boardId: string }) {
           aria-label="Email người muốn mời"
           aria-invalid={addMember.isError || undefined}
           aria-describedby={addMember.isError ? errorId : undefined}
-          className="min-w-0 flex-1 rounded-md border border-current/20 bg-transparent px-3 py-2 text-sm"
+          className="field min-w-48 flex-1 text-sm"
         />
         <RoleSelect value={role} onValueChange={setRole} aria-label="Role của người được mời" />
-        <button
-          type="submit"
-          disabled={addMember.isPending}
-          className="shrink-0 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" disabled={addMember.isPending}>
           {addMember.isPending ? "Đang mời…" : "Mời"}
-        </button>
+        </Button>
       </div>
       <ErrorText id={errorId} error={addMember.error} />
     </form>

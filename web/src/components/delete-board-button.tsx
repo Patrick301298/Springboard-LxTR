@@ -2,12 +2,15 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { ErrorText } from "@/components/error-text";
+import { useState } from "react";
+import { Button } from "@/components/button";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { requestApi } from "@/lib/api-client";
 import type { Board } from "@/types/board";
 
 export function DeleteBoardButton({ board }: { board: Board }) {
   const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
   const deleteBoard = useMutation({
     mutationFn: () => requestApi<void>("DELETE", `/api/boards/${board.id}`),
     onSuccess: () => {
@@ -18,23 +21,28 @@ export function DeleteBoardButton({ board }: { board: Board }) {
     },
   });
 
-  function handleClick() {
-    const message = `Xóa board "${board.name}"? Mọi list và card bên trong sẽ mất với tất cả thành viên, không khôi phục được.`;
-    if (window.confirm(message)) deleteBoard.mutate();
-  }
-
   return (
-    <div className="flex flex-col items-end gap-1">
-      <button
-        type="button"
-        onClick={handleClick}
+    <>
+      <Button
+        variant="onBoard"
+        size="sm"
+        icon="trash"
+        onClick={() => setConfirming(true)}
         // Xóa xong vẫn khóa nút cho tới khi chuyển trang.
         disabled={deleteBoard.isPending || deleteBoard.isSuccess}
-        className="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-600/10 disabled:opacity-50 dark:text-red-400"
       >
-        {deleteBoard.isPending ? "Đang xóa…" : "Xóa board"}
-      </button>
-      <ErrorText error={deleteBoard.error} />
-    </div>
+        Xóa board
+      </Button>
+      {confirming && (
+        <ConfirmDelete
+          mutation={deleteBoard}
+          title={`Xóa board "${board.name}"?`}
+          confirmLabel="Xóa board"
+          onClose={() => setConfirming(false)}
+        >
+          Mọi list và card bên trong sẽ mất với tất cả thành viên. Không khôi phục được.
+        </ConfirmDelete>
+      )}
+    </>
   );
 }

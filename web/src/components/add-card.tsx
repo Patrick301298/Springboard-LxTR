@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/icon";
 import { InlineForm } from "@/components/inline-form";
 import { useCreateCard } from "@/hooks/use-board-mutation";
 
@@ -19,9 +20,10 @@ export function AddCard({ boardId, listId }: { boardId: string; listId: string }
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="w-full rounded-md px-2 py-1.5 text-left text-sm opacity-70 hover:bg-current/5 hover:opacity-100"
+      className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-medium text-muted transition-colors hover:bg-current/10 hover:text-foreground"
     >
-      + Thêm card
+      <Icon name="plus" />
+      Thêm card
     </button>
   );
 }

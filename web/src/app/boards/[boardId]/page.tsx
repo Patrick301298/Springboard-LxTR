@@ -10,13 +10,28 @@ export const metadata: Metadata = { title: "Board" };
 
 export default function BoardPage({ params }: PageProps<"/boards/[boardId]">) {
   return (
-    <main className="flex min-h-0 flex-1 flex-col p-6">
-      <Suspense fallback={<p className="opacity-70">Đang tải board…</p>}>
+    <main className="flex min-h-0 flex-1 flex-col">
+      <Suspense fallback={<BoardSkeleton />}>
         {params.then(({ boardId }) => (
           <LoadedBoard boardId={boardId} />
         ))}
       </Suspense>
     </main>
+  );
+}
+
+function BoardSkeleton() {
+  return (
+    <div role="status" className="flex flex-1 gap-4 overflow-hidden p-4 pt-20 sm:p-6 sm:pt-20">
+      <span className="sr-only">Đang tải board…</span>
+      {[40, 64, 28].map((height) => (
+        <div
+          key={height}
+          style={{ height: `${height / 4}rem` }}
+          className="w-72 shrink-0 rounded-xl bg-sunken motion-safe:animate-pulse"
+        />
+      ))}
+    </div>
   );
 }
 

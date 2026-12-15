@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/button";
 import { LabelForm } from "@/components/label-form";
 import { LabelRow } from "@/components/label-row";
 import { useCreateLabel } from "@/hooks/use-labels";
@@ -17,20 +18,16 @@ export function LabelPicker({ boardId, card, labels }: { boardId: string; card: 
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">Label</legend>
+      <legend className="mb-2 text-sm font-semibold">Label</legend>
       {labels.map((label) => (
         <LabelRow key={label.id} boardId={boardId} card={card} label={label} />
       ))}
       {creating ? (
         <LabelForm mutation={createLabel} onDone={stopCreating} />
       ) : (
-        <button
-          type="button"
-          onClick={() => setCreating(true)}
-          className="self-start text-sm opacity-70 hover:underline hover:opacity-100"
-        >
-          + Tạo label
-        </button>
+        <Button size="sm" icon="plus" onClick={() => setCreating(true)} className="self-start">
+          Tạo label
+        </Button>
       )}
     </fieldset>
   );

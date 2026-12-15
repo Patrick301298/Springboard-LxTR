@@ -12,8 +12,8 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { AddList } from "@/components/add-list";
+import { BoardError } from "@/components/board-error";
 import { CardFace } from "@/components/card-face";
-import { ErrorText } from "@/components/error-text";
 import { ListColumn } from "@/components/list-column";
 import { useCardDrag } from "@/hooks/use-card-drag";
 import { useMoveCard } from "@/hooks/use-move-card";
@@ -50,7 +50,7 @@ export function BoardCanvas({ boardId, lists: serverLists, labels, canEdit }: Bo
 
   return (
     <>
-      <ErrorText error={error} />
+      <BoardError error={error} />
       {/* id cố định: nếu để dnd-kit tự sinh thì server và trình duyệt ra hai id khác nhau. */}
       <DndContext
         id="board"
@@ -62,7 +62,9 @@ export function BoardCanvas({ boardId, lists: serverLists, labels, canEdit }: Bo
         }}
         {...handlers}
       >
-        <div className="flex flex-1 gap-4 overflow-x-auto pb-4">
+        {/* relative: giữ chữ sr-only (position: absolute) trong vùng cuộn, nếu không cả trang sẽ cuộn ngang.
+            Lề âm để cột trượt sát mép màn hình. */}
+        <div className="relative -mx-4 flex flex-1 gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
           {shownLists.map((list) => (
             <ListColumn key={list.id} boardId={boardId} list={list} labels={labels} canEdit={canEdit} />
           ))}

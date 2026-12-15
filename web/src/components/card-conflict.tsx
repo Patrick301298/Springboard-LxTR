@@ -1,3 +1,4 @@
+import { Button } from "@/components/button";
 import { formatDueDate } from "@/lib/due-date";
 import type { CardDraft } from "@/lib/card-draft";
 
@@ -12,24 +13,20 @@ export function CardConflict({ theirChanges, onKeepMine, onDiscardMine }: CardCo
   const { title, description, dueDate } = theirChanges;
 
   return (
-    <div role="alert" className="flex flex-col gap-3 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
-      <p className="font-medium">Card vừa được người khác sửa. Bạn chưa lưu.</p>
+    <div role="alert" className="flex flex-col gap-3 rounded-lg bg-note p-4 text-sm text-[#14161f]">
+      <p className="font-semibold">Card vừa được người khác sửa. Bạn chưa lưu.</p>
       <dl className="flex flex-col gap-1">
         {title !== undefined && <Change field="Tiêu đề" value={title} />}
         {description !== undefined && <Change field="Mô tả" value={description || "(đã xóa)"} />}
         {dueDate !== undefined && <Change field="Hạn" value={dueDate ? formatDueDate(dueDate) : "(đã bỏ)"} />}
       </dl>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onKeepMine}
-          className="rounded-md border border-current/20 px-3 py-1.5 font-medium hover:bg-current/5"
-        >
+        <Button size="sm" onClick={onKeepMine} className="border-current/40">
           Giữ phần tôi sửa
-        </button>
-        <button type="button" onClick={onDiscardMine} className="rounded-md px-3 py-1.5 hover:bg-current/5">
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onDiscardMine}>
           Bỏ phần tôi sửa, lấy bản mới
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -38,8 +35,8 @@ export function CardConflict({ theirChanges, onKeepMine, onDiscardMine }: CardCo
 function Change({ field, value }: { field: string; value: string }) {
   return (
     <div>
-      <dt className="inline opacity-70">{field} của họ: </dt>
-      <dd className="line-clamp-3 inline whitespace-pre-wrap wrap-anywhere">{value}</dd>
+      <dt className="inline">{field} của họ: </dt>
+      <dd className="line-clamp-3 font-semibold whitespace-pre-wrap wrap-anywhere">{value}</dd>
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function CardItem({ boardId, card, labels, canEdit }: CardItemProps) {
         ref={setActivatorNodeRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-md"
+        className="w-full rounded-lg"
         {...(canEdit && { ...attributes, ...listeners })}
       >
         <CardFace card={card} labels={labels} />

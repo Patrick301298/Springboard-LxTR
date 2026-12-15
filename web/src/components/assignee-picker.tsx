@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@/components/avatar";
 import { CardLinkToggle } from "@/components/card-link-toggle";
 import { ErrorText } from "@/components/error-text";
 import { useMembers } from "@/hooks/use-members";
@@ -10,8 +11,8 @@ export function AssigneePicker({ boardId, card }: { boardId: string; card: Card 
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">Giao cho</legend>
-      {isPending && <p className="text-sm opacity-70">Đang tải…</p>}
+      <legend className="mb-2 text-sm font-semibold">Giao cho</legend>
+      {isPending && <p className="text-sm text-muted">Đang tải…</p>}
       <ErrorText error={error} />
       {members?.map((member) => (
         <CardLinkToggle
@@ -21,8 +22,10 @@ export function AssigneePicker({ boardId, card }: { boardId: string; card: Card 
           link={{ type: "assignees", id: member.userId }}
           linked={card.assignees.some((assignee) => assignee.userId === member.userId)}
         >
-          <span className="truncate">
-            {member.displayName} <span className="opacity-70">{member.email}</span>
+          <Avatar userId={member.userId} name={member.displayName} className="size-7 text-[11px]" />
+          <span className="min-w-0">
+            <span className="block truncate font-medium">{member.displayName}</span>
+            <span className="block truncate text-xs text-muted">{member.email}</span>
           </span>
         </CardLinkToggle>
       ))}

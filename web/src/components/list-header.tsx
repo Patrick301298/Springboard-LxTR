@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ErrorText } from "@/components/error-text";
+import { ConfirmDelete } from "@/components/confirm-delete";
+import { IconButton } from "@/components/icon-button";
 import { InlineForm } from "@/components/inline-form";
 import { useDeleteList, useRenameList } from "@/hooks/use-board-mutation";
 import type { BoardList } from "@/types/board";
@@ -14,17 +15,13 @@ interface ListHeaderProps {
 
 export function ListHeader({ boardId, list, canEdit }: ListHeaderProps) {
   const [renaming, setRenaming] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const renameList = useRenameList(boardId, list.id);
   const deleteList = useDeleteList(boardId, list.id);
 
   function stopRenaming() {
     setRenaming(false);
     renameList.reset();
-  }
-
-  function handleDelete() {
-    const contents = list.cards.length > 0 ? ` cùng ${list.cards.length} card bên trong` : "";
-    if (window.confirm(`Xóa list "${list.name}"${contents}?`)) deleteList.mutate();
   }
 
   if (renaming) {
@@ -43,32 +40,34 @@ export function ListHeader({ boardId, list, canEdit }: ListHeaderProps) {
 
   return (
     <div>
-      <div className="flex items-baseline gap-2">
-        <h2 className="mr-auto font-medium wrap-anywhere">{list.name}</h2>
-        <span className="text-sm opacity-70">{list.cards.length}</span>
+      <div className="flex min-h-8 items-center gap-2 pl-1">
+        <h2 className="font-semibold wrap-anywhere">{list.name}</h2>
+        <span className="mr-auto rounded-full bg-current/10 px-2 text-xs leading-5 font-semibold">{list.cards.length}</span>
         {canEdit && (
-          <>
-            <button
-              type="button"
-              onClick={() => setRenaming(true)}
+          <div className="flex shrink-0">
+            <IconButton
+              icon="pencil"
               aria-label={`Đổi tên list ${list.name}`}
-              className="text-sm opacity-70 hover:underline hover:opacity-100"
-            >
-              Sửa
-            </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={deleteList.isPending}
+              onClick={() => setRenaming(true)}
+            />
+            <IconButton
+              icon="trash"
               aria-label={`Xóa list ${list.name}`}
-              className="text-sm opacity-70 hover:underline hover:opacity-100 disabled:opacity-40"
-            >
-              Xóa
-            </button>
-          </>
+              onClick={() => setConfirming(true)}
+            />
+          </div>
         )}
       </div>
-      <ErrorText error={deleteList.error} />
+      {confirming && (
+        <ConfirmDelete
+          mutation={deleteList}
+          title={`Xóa list "${list.name}"?`}
+          confirmLabel="Xóa list"
+          onClose={() => setConfirming(false)}
+        >
+          {list.cards.length > 0 && `${list.cards.length} card bên trong cũng bị xóa. `}Không khôi phục được.
+        </ConfirmDelete>
+      )}
     </div>
   );
 }

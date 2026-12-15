@@ -9,7 +9,7 @@ export function CardMeta({ card, labels }: { card: Card; labels: Label[] }) {
   if (cardLabels.length === 0 && !card.dueDate && card.assignees.length === 0) return null;
 
   return (
-    <span className="mt-2 flex flex-wrap items-center gap-1.5">
+    <span className="mt-3 flex flex-wrap items-center gap-1.5">
       {cardLabels.map((label) => (
         <LabelBadge key={label.id} label={label} />
       ))}

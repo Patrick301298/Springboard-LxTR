@@ -1,23 +1,91 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --background: #ffffff;
+  /* Card, hộp thoại: lớp nổi lên trên. */
+  --surface: #ffffff;
+  /* Cột của board: lớp chìm, để card trắng nổi lên. */
+  --sunken: #f1f1ee;
+  --foreground: #14161f;
+  --muted: #585d6e;
+  --line: #d9dae0;
+  --primary: #2342d6;
+  --primary-foreground: #ffffff;
+  --danger: #bd2418;
+  --note: #ffd23f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0e1017;
+    --surface: #1f2230;
+    --sunken: #141620;
+    --foreground: #eceef5;
+    --muted: #a6acbe;
+    --line: #343949;
+    --primary: #9aabff;
+    --primary-foreground: #0b1033;
+    --danger: #ff9187;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-danger: var(--danger);
+  --color-note: var(--note);
+  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-be-vietnam), system-ui, sans-serif;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Ô nhập dùng chung cho input, textarea và select. */
+  .field {
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--background);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  /* Nền trang board: pha rất nhạt màu của board (biến --board, xem lib/board-color.ts).
+     Đổi luôn --sunken để cột cùng tông với nền, đậm hơn một chút cho card nổi lên. */
+  .board-ground {
+    --sunken: color-mix(in oklab, var(--board) 14%, #ffffff);
+    background: color-mix(in oklab, var(--board) 5%, #ffffff);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .board-ground {
+      --sunken: color-mix(in oklab, var(--board) 14%, #12141d);
+      background: color-mix(in oklab, var(--board) 6%, #0c0e14);
+    }
+  }
 }

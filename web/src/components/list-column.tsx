@@ -21,7 +21,7 @@ export function ListColumn({ boardId, list, labels, canEdit }: ListColumnProps) 
   return (
     // Vùng thả cao hết board, nên thả vào khoảng trống dưới một list ngắn vẫn được.
     <div ref={setNodeRef} className="w-72 shrink-0">
-      <section aria-label={list.name} className="flex flex-col gap-3 rounded-lg bg-current/5 p-3">
+      <section aria-label={list.name} className="flex flex-col gap-3 rounded-xl bg-sunken p-3 text-foreground shadow-sm">
         <ListHeader boardId={boardId} list={list} canEdit={canEdit} />
         <SortableContext items={list.cards} strategy={verticalListSortingStrategy}>
           {list.cards.length > 0 && (

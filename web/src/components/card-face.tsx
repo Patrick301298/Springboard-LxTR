@@ -13,12 +13,12 @@ interface CardFaceProps {
 export function CardFace({ card, labels, lifted = false }: CardFaceProps) {
   return (
     <span
-      className={`block rounded-md border bg-background p-3 text-left text-sm ${
-        lifted ? "cursor-grabbing border-current/30 shadow-lg" : "border-current/10 shadow-xs hover:border-current/30"
+      className={`block rounded-lg border bg-surface p-3 text-left text-sm text-foreground transition-shadow ${
+        lifted ? "rotate-3 cursor-grabbing border-transparent shadow-2xl" : "border-transparent shadow-sm hover:border-primary dark:border-line"
       }`}
     >
-      <span className="block wrap-anywhere">{card.title}</span>
-      {card.description && <span className="mt-1 line-clamp-2 opacity-70 wrap-anywhere">{card.description}</span>}
+      <span className="block font-medium wrap-anywhere">{card.title}</span>
+      {card.description && <span className="mt-1 line-clamp-2 text-muted wrap-anywhere">{card.description}</span>}
       <CardMeta card={card} labels={labels} />
     </span>
   );

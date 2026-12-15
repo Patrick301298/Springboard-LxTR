@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { SubmitEvent } from "react";
+import { Button } from "@/components/button";
 import { ErrorText } from "@/components/error-text";
 import { requestApi } from "@/lib/api-client";
 import type { Board } from "@/types/board";
@@ -26,7 +27,7 @@ export function CreateBoardForm() {
   }
 
   return (
-    <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-2">
+    <form method="post" onSubmit={handleSubmit} className="flex w-full max-w-md flex-col gap-2">
       <div className="flex gap-2">
         <input
           name="name"
@@ -36,15 +37,11 @@ export function CreateBoardForm() {
           aria-label="Tên board mới"
           aria-invalid={createBoard.isError || undefined}
           aria-describedby={createBoard.isError ? "create-board-error" : undefined}
-          className="w-full max-w-xs rounded-md border border-current/20 bg-transparent px-3 py-2"
+          className="field min-w-0 flex-1"
         />
-        <button
-          type="submit"
-          disabled={createBoard.isPending}
-          className="shrink-0 rounded-md bg-foreground px-4 py-2 font-medium text-background hover:opacity-90 disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" icon="plus" disabled={createBoard.isPending}>
           {createBoard.isPending ? "Đang tạo…" : "Tạo board"}
-        </button>
+        </Button>
       </div>
       <ErrorText id="create-board-error" error={createBoard.error} />
     </form>

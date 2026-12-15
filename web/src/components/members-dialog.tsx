@@ -2,6 +2,7 @@
 
 import { AddMemberForm } from "@/components/add-member-form";
 import { ErrorText } from "@/components/error-text";
+import { IconButton } from "@/components/icon-button";
 import { MemberRow } from "@/components/member-row";
 import { Modal } from "@/components/modal";
 import { useMembers } from "@/hooks/use-members";
@@ -19,16 +20,14 @@ export function MembersDialog({ boardId, canManage, onClose }: MembersDialogProp
     <Modal label="Thành viên" onClose={onClose}>
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Thành viên</h2>
-          <button type="button" onClick={onClose} className="rounded-md px-3 py-1.5 text-sm hover:bg-current/5">
-            Đóng
-          </button>
+          <h2 className="text-xl font-bold">Thành viên</h2>
+          <IconButton icon="close" aria-label="Đóng" onClick={onClose} />
         </div>
         {canManage && <AddMemberForm boardId={boardId} />}
-        {isPending && <p className="text-sm opacity-70">Đang tải…</p>}
+        {isPending && <p className="text-sm text-muted">Đang tải…</p>}
         <ErrorText error={error} />
         {members && (
-          <ul className="divide-y divide-current/10">
+          <ul className="divide-y divide-line">
             {members.map((member) => (
               <MemberRow key={member.userId} boardId={boardId} member={member} canManage={canManage} />
             ))}

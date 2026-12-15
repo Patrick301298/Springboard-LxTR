@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/button";
 
 export function LogoutButton() {
   const [pending, setPending] = useState(false);
@@ -22,13 +23,8 @@ export function LogoutButton() {
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={pending}
-      className="rounded-md border border-current/20 px-3 py-1.5 text-sm font-medium hover:bg-current/5 disabled:opacity-50"
-    >
+    <Button variant="ghost" size="sm" icon="logout" onClick={handleClick} disabled={pending}>
       Đăng xuất
-    </button>
+    </Button>
   );
 }

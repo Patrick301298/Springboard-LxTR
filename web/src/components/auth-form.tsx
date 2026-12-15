@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import { Button } from "@/components/button";
 import { ErrorText } from "@/components/error-text";
 import { FormField } from "@/components/form-field";
 import { ApiError, requestApi } from "@/lib/api-client";
@@ -32,7 +33,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     // method="post": nếu bấm gửi trước khi JavaScript tải xong, mật khẩu không bị đưa lên URL.
-    <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
       {isRegister && (
         <FormField
           label="Tên hiển thị"
@@ -56,6 +57,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         type="password"
         autoComplete={isRegister ? "new-password" : "current-password"}
         minLength={isRegister ? 8 : undefined}
+        hint={isRegister ? "Ít nhất 8 ký tự." : undefined}
         maxLength={128}
         errors={error?.fieldErrors.Password}
       />
@@ -63,13 +65,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       {/* Lỗi theo field đã hiện ngay dưới từng ô. */}
       {error && Object.keys(error.fieldErrors).length === 0 && <ErrorText error={error} />}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-foreground px-4 py-2 font-medium text-background hover:opacity-90 disabled:opacity-50"
-      >
+      <Button type="submit" variant="primary" size="lg" disabled={pending} className="mt-1">
         {pending ? "Đang xử lý…" : isRegister ? "Đăng ký" : "Đăng nhập"}
-      </button>
+      </Button>
     </form>
   );
 }

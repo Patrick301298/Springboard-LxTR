@@ -2,6 +2,7 @@
 
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useId, type SubmitEvent } from "react";
+import { Button } from "@/components/button";
 import { ErrorText } from "@/components/error-text";
 
 interface InlineFormProps {
@@ -57,20 +58,16 @@ export function InlineForm({
         aria-label={label}
         aria-invalid={mutation.isError || undefined}
         aria-describedby={mutation.isError ? errorId : undefined}
-        className="w-full rounded-md border border-current/20 bg-background px-3 py-2 text-sm"
+        className="field w-full text-sm"
       />
       <ErrorText id={errorId} error={mutation.error} />
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="rounded-md bg-foreground px-3 py-1.5 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" size="sm" disabled={mutation.isPending}>
           {mutation.isPending ? "Đang lưu…" : submitLabel}
-        </button>
-        <button type="button" onClick={onCancel} className="rounded-md px-3 py-1.5 text-sm hover:bg-current/5">
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onCancel}>
           Hủy
-        </button>
+        </Button>
       </div>
     </form>
   );

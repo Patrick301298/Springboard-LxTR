@@ -2,6 +2,7 @@
 
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { SubmitEvent } from "react";
+import { Button } from "@/components/button";
 import { ErrorText } from "@/components/error-text";
 import type { LabelContent } from "@/hooks/use-labels";
 import { LABEL_COLORS } from "@/lib/label-colors";
@@ -36,13 +37,13 @@ export function LabelForm({ mutation, label, onDone }: LabelFormProps) {
           defaultValue={label?.name}
           placeholder="Tên label"
           aria-label="Tên label"
-          className="min-w-0 flex-1 rounded-md border border-current/20 bg-transparent px-3 py-1.5 text-sm"
+          className="field min-w-0 flex-1 text-sm"
         />
         <select
           name="color"
           defaultValue={label?.color ?? "blue"}
           aria-label="Màu label"
-          className="rounded-md border border-current/20 bg-background px-2 py-1.5 text-sm"
+          className="field text-sm"
         >
           {Object.entries(LABEL_COLORS).map(([color, { name }]) => (
             <option key={color} value={color}>
@@ -53,16 +54,12 @@ export function LabelForm({ mutation, label, onDone }: LabelFormProps) {
       </div>
       <ErrorText error={mutation.error} />
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="rounded-md bg-foreground px-3 py-1.5 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50"
-        >
+        <Button type="submit" variant="primary" size="sm" disabled={mutation.isPending}>
           {mutation.isPending ? "Đang lưu…" : label ? "Lưu label" : "Tạo label"}
-        </button>
-        <button type="button" onClick={onDone} className="rounded-md px-3 py-1.5 text-sm hover:bg-current/5">
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onDone}>
           Hủy
-        </button>
+        </Button>
       </div>
     </form>
   );
