@@ -109,7 +109,7 @@ PUT {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/cards/{{card.
 Authorization: Bearer {{login.response.body.$.accessToken}}
 Content-Type: application/json
 
-{ "title": "Tên card mới", "description": null, "dueDate": "2026-12-31" }
+{ "title": "Tên card mới", "description": null, "dueDate": "2026-12-31", "version": 1 }
 
 ###
 

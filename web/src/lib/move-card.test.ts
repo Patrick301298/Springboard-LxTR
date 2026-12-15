@@ -16,6 +16,7 @@ const board = (...lists: string[]): BoardList[] =>
       description: null,
       position: id,
       dueDate: null,
+      version: 1,
       assignees: [],
       labelIds: [],
     })),

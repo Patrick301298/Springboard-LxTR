@@ -29,6 +29,8 @@ export interface Card {
   position: string;
   /** Dạng "YYYY-MM-DD". */
   dueDate: string | null;
+  /** Tăng mỗi lần sửa tiêu đề, mô tả hoặc hạn. Gửi lại khi sửa để server phát hiện xung đột. */
+  version: number;
   assignees: Assignee[];
   /** Tên và màu nằm ở `labels` của board. */
   labelIds: string[];

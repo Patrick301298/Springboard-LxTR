@@ -35,8 +35,8 @@ export const useCreateCard = (boardId: string, listId: string) =>
     requestApi<Card>("POST", `/api/boards/${boardId}/lists/${listId}/cards`, { title }),
   );
 
-/** API thay toàn bộ nội dung card, nên luôn phải gửi đủ cả ba. */
-export type CardContent = Pick<Card, "title" | "description" | "dueDate">;
+/** API thay toàn bộ nội dung card, nên luôn phải gửi đủ. `version` là của bản card lúc bắt đầu sửa. */
+export type CardContent = Pick<Card, "title" | "description" | "dueDate" | "version">;
 
 export const useUpdateCard = (boardId: string, cardId: string) =>
   useBoardMutation(boardId, (content: CardContent) =>

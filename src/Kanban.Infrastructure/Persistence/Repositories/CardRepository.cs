@@ -1,5 +1,6 @@
 using Kanban.Application.Cards;
 using Kanban.Application.Cards.MoveCard;
+using Kanban.Application.Cards.UpdateCard;
 using Kanban.Application.Common.Interfaces;
 using Kanban.Domain.Boards;
 using Kanban.Domain.Ordering;
@@ -36,19 +37,35 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
         return card;
     }
 
-    public async Task<bool> UpdateAsync(
+    public async Task<UpdateCardOutcome> UpdateAsync(
         Guid boardId,
         Guid cardId,
         string title,
         string? description,
         DateOnly? dueDate,
-        CancellationToken cancellationToken) =>
-        await Find(boardId, cardId).ExecuteUpdateAsync(
-            s => s
-                .SetProperty(x => x.Title, title)
-                .SetProperty(x => x.Description, description)
-                .SetProperty(x => x.DueDate, dueDate),
-            cancellationToken) == 1;
+        int version,
+        CancellationToken cancellationToken)
+    {
+        // So version ngay trong câu UPDATE. Đọc version ra so trước rồi mới ghi thì giữa hai bước vẫn có
+        // thể có người khác ghi xen vào.
+        var updated = await Find(boardId, cardId)
+            .Where(x => x.Version == version)
+            .ExecuteUpdateAsync(
+                s => s
+                    .SetProperty(x => x.Title, title)
+                    .SetProperty(x => x.Description, description)
+                    .SetProperty(x => x.DueDate, dueDate)
+                    .SetProperty(x => x.Version, x => x.Version + 1),
+                cancellationToken);
+        if (updated == 1)
+        {
+            return UpdateCardOutcome.Updated;
+        }
+
+        return await Find(boardId, cardId).AnyAsync(cancellationToken)
+            ? UpdateCardOutcome.VersionMismatch
+            : UpdateCardOutcome.CardNotFound;
+    }
 
     public async Task<MoveCardResult> MoveAsync(
         Guid boardId, Guid cardId, Guid listId, Guid? previousCardId, CancellationToken cancellationToken)

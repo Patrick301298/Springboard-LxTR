@@ -1,8 +1,10 @@
 "use client";
 
 import { useId, type SubmitEvent } from "react";
+import { CardConflict } from "@/components/card-conflict";
 import { ErrorText } from "@/components/error-text";
 import { useDeleteCard, useUpdateCard } from "@/hooks/use-board-mutation";
+import { useCardDraft } from "@/hooks/use-card-draft";
 import type { Card } from "@/types/board";
 
 interface CardFormProps {
@@ -13,26 +15,29 @@ interface CardFormProps {
 
 export function CardForm({ boardId, card, onClose }: CardFormProps) {
   const id = useId();
+  const draft = useCardDraft(card);
   const updateCard = useUpdateCard(boardId, card.id);
   const deleteCard = useDeleteCard(boardId, card.id);
   const pending = updateCard.isPending || deleteCard.isPending;
+  // Lưu xong, board tải lại trước khi form đóng: version mới lúc đó là của chính mình.
+  const conflict = draft.isStale && !updateCard.isPending && !updateCard.isSuccess;
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    updateCard.mutate(
-      {
-        title: String(form.get("title")),
-        description: String(form.get("description")),
-        // Ô ngày để trống cho chuỗi rỗng, API cần null.
-        dueDate: String(form.get("dueDate")) || null,
-      },
-      { onSuccess: onClose },
-    );
+    // Không có gì để lưu. Gửi đi chỉ làm tăng version, gây xung đột vô ích cho người khác.
+    if (!draft.isDirty) return onClose();
+
+    const { title, description, dueDate } = draft.values;
+    updateCard.mutate({ title, description, dueDate: dueDate || null, version: draft.version }, { onSuccess: onClose });
   }
 
   function handleDelete() {
     if (window.confirm(`Xóa card "${card.title}"?`)) deleteCard.mutate(undefined, { onSuccess: onClose });
+  }
+
+  function resolve(choose: () => void) {
+    choose();
+    updateCard.reset();
   }
 
   return (
@@ -46,7 +51,8 @@ export function CardForm({ boardId, card, onClose }: CardFormProps) {
           name="title"
           required
           maxLength={200}
-          defaultValue={card.title}
+          value={draft.values.title}
+          onChange={(event) => draft.edit({ title: event.target.value })}
           className="rounded-md border border-current/20 bg-transparent px-3 py-2"
         />
       </div>
@@ -59,7 +65,8 @@ export function CardForm({ boardId, card, onClose }: CardFormProps) {
           name="description"
           rows={6}
           maxLength={5000}
-          defaultValue={card.description ?? ""}
+          value={draft.values.description}
+          onChange={(event) => draft.edit({ description: event.target.value })}
           className="rounded-md border border-current/20 bg-transparent px-3 py-2 text-sm"
         />
       </div>
@@ -71,17 +78,27 @@ export function CardForm({ boardId, card, onClose }: CardFormProps) {
           id={`${id}-due-date`}
           name="dueDate"
           type="date"
-          defaultValue={card.dueDate ?? ""}
+          value={draft.values.dueDate}
+          onChange={(event) => draft.edit({ dueDate: event.target.value })}
           className="self-start rounded-md border border-current/20 bg-transparent px-3 py-2 text-sm dark:scheme-dark"
         />
       </div>
 
-      <ErrorText error={updateCard.error ?? deleteCard.error} />
+      {conflict ? (
+        <CardConflict
+          theirChanges={draft.theirChanges}
+          onKeepMine={() => resolve(draft.keepMine)}
+          onDiscardMine={() => resolve(draft.discardMine)}
+        />
+      ) : (
+        <ErrorText error={updateCard.error ?? deleteCard.error} />
+      )}
 
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={pending}
+          // Đang xung đột thì phải chọn trước đã, lưu lúc này chắc chắn bị 409.
+          disabled={pending || conflict}
           className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90 disabled:opacity-50"
         >
           {updateCard.isPending ? "Đang lưu…" : "Lưu"}

@@ -86,15 +86,15 @@ public sealed class ListAndCardTests(ApiFixture fixture) : ApiTest(fixture)
         var url = $"/boards/{boardId}/cards/{card.Id}";
 
         var response = await SendAsync(
-            HttpMethod.Put, url, owner, new { title = " Mới ", description = "  ", dueDate = "2026-02-28" });
+            HttpMethod.Put, url, owner, new { title = " Mới ", description = "  ", dueDate = "2026-02-28", version = 1 });
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var saved = Assert.Single((await GetBoardAsync(owner, boardId)).Lists[0].Cards);
-        var expected = card with { Title = "Mới", Description = null, DueDate = new DateOnly(2026, 2, 28) };
+        var expected = card with { Title = "Mới", Description = null, DueDate = new DateOnly(2026, 2, 28), Version = 2 };
         Assert.Equal(expected, saved, SameCard);
 
         // Không gửi dueDate nghĩa là xóa hạn.
-        await SendAsync(HttpMethod.Put, url, owner, new { title = "Mới" });
+        await SendAsync(HttpMethod.Put, url, owner, new { title = "Mới", version = 2 });
         saved = Assert.Single((await GetBoardAsync(owner, boardId)).Lists[0].Cards);
         Assert.Null(saved.DueDate);
     }
@@ -199,9 +199,10 @@ public sealed class ListAndCardTests(ApiFixture fixture) : ApiTest(fixture)
             await SendAsync(HttpMethod.Patch, $"{lists}/{list.Id}", owner, new { name = " " }),
             await SendAsync(HttpMethod.Post, $"{lists}/{list.Id}/cards", owner, new { title = " " }),
             await SendAsync(HttpMethod.Put, $"/boards/{boardId}/cards/{card.Id}", owner,
-                new { title = "Hợp lệ", description = tooLong }),
+                new { title = "Hợp lệ", description = tooLong, version = 1 }),
             await SendAsync(HttpMethod.Put, $"/boards/{boardId}/cards/{card.Id}", owner,
-                new { title = "Hợp lệ", dueDate = "2026-02-30" })
+                new { title = "Hợp lệ", dueDate = "2026-02-30", version = 1 }),
+            await SendAsync(HttpMethod.Put, $"/boards/{boardId}/cards/{card.Id}", owner, new { title = "Thiếu version" })
         ];
 
         foreach (var response in responses)
@@ -225,7 +226,7 @@ public sealed class ListAndCardTests(ApiFixture fixture) : ApiTest(fixture)
         results.Add((await SendAsync(HttpMethod.Patch, $"{lists}/{listId}", caller, new { name = "X" })).StatusCode);
         results.Add((await SendAsync(
             HttpMethod.Post, $"{lists}/{listId}/cards", caller, new { title = "X" })).StatusCode);
-        results.Add((await SendAsync(HttpMethod.Put, cardUrl, caller, new { title = "X" })).StatusCode);
+        results.Add((await SendAsync(HttpMethod.Put, cardUrl, caller, new { title = "X", version = 1 })).StatusCode);
         results.Add((await SendAsync(HttpMethod.Post, $"{cardUrl}/move", caller, new { listId })).StatusCode);
         foreach (var link in new[] { $"assignees/{caller.User.Id}", $"labels/{Guid.NewGuid()}" })
         {

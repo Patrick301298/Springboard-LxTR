@@ -23,7 +23,7 @@ public sealed class CardsController(IMediator mediator) : ControllerBase
     [ProducesResponseType<CardDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Create(
-        Guid boardId, Guid listId, CardRequest request, CancellationToken cancellationToken)
+        Guid boardId, Guid listId, CreateCardRequest request, CancellationToken cancellationToken)
     {
         var card = await mediator.Send(
             new CreateCardCommand(boardId, listId, request.Title, request.Description, request.DueDate),
@@ -35,11 +35,13 @@ public sealed class CardsController(IMediator mediator) : ControllerBase
     [HttpPut("cards/{cardId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
-        Guid boardId, Guid cardId, CardRequest request, CancellationToken cancellationToken)
+        Guid boardId, Guid cardId, UpdateCardRequest request, CancellationToken cancellationToken)
     {
         await mediator.Send(
-            new UpdateCardCommand(boardId, cardId, request.Title, request.Description, request.DueDate),
+            new UpdateCardCommand(
+                boardId, cardId, request.Title, request.Description, request.DueDate, request.Version),
             cancellationToken);
         return NoContent();
     }
@@ -100,6 +102,8 @@ public sealed class CardsController(IMediator mediator) : ControllerBase
     }
 }
 
-public sealed record CardRequest(string Title, string? Description, DateOnly? DueDate);
+public sealed record CreateCardRequest(string Title, string? Description, DateOnly? DueDate);
+
+public sealed record UpdateCardRequest(string Title, string? Description, DateOnly? DueDate, int Version);
 
 public sealed record MoveCardRequest(Guid ListId, Guid? PreviousCardId);

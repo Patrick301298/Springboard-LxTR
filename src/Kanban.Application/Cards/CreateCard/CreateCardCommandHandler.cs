@@ -16,6 +16,6 @@ public sealed class CreateCardCommandHandler(ICardRepository cards) : IRequestHa
             cancellationToken) ?? throw BoardErrors.ListNotFound();
 
         return new CardDto(
-            card.Id, card.ListId, card.Title, card.Description, card.Position, card.DueDate, [], []);
+            card.Id, card.ListId, card.Title, card.Description, card.Position, card.DueDate, card.Version, [], []);
     }
 }

@@ -18,6 +18,7 @@ internal static class CardQueries
             card.Description,
             card.Position,
             card.DueDate,
+            card.Version,
             (from assignee in db.CardAssignees
              join user in db.Users on assignee.UserId equals user.Id
              where assignee.CardId == card.Id

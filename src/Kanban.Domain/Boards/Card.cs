@@ -14,6 +14,12 @@ public sealed class Card
     /// <summary>Chỉ có ngày, không có giờ, nên mọi múi giờ đều thấy cùng một hạn.</summary>
     public DateOnly? DueDate { get; private set; }
 
+    /// <summary>
+    /// Tăng 1 mỗi lần sửa tiêu đề, mô tả hoặc hạn, để phát hiện hai người cùng sửa. Di chuyển card và
+    /// gắn người hay label không tăng: chúng không ghi đè nội dung ai đang gõ.
+    /// </summary>
+    public int Version { get; private set; } = 1;
+
     private Card(Guid id, Guid listId, string title, string? description, string position, DateOnly? dueDate)
     {
         Id = id;

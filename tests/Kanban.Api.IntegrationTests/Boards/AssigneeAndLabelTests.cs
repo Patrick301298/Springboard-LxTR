@@ -177,7 +177,7 @@ public sealed class AssigneeAndLabelTests(ApiFixture fixture) : ApiTest(fixture)
         await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"{url}/labels/{label.Id}", owner);
         await ExpectAsync(HttpStatusCode.NoContent, HttpMethod.Put, $"{url}/assignees/{owner.User.Id}", owner);
         await ExpectAsync(
-            HttpStatusCode.NoContent, HttpMethod.Put, url, owner, new { title = "Card", dueDate = "2026-12-31" });
+            HttpStatusCode.NoContent, HttpMethod.Put, url, owner, new { title = "Card", dueDate = "2026-12-31", version = 1 });
         var target = await CreateListAsync(owner, boardId);
 
         var response = await SendAsync(HttpMethod.Post, $"{url}/move", owner, new { listId = target.Id });

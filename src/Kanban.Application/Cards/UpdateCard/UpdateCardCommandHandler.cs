@@ -1,4 +1,5 @@
 using Kanban.Application.Boards;
+using Kanban.Application.Common.Exceptions;
 using Kanban.Application.Common.Interfaces;
 using Kanban.Domain.Boards;
 using MediatR;
@@ -9,17 +10,21 @@ public sealed class UpdateCardCommandHandler(ICardRepository cards) : IRequestHa
 {
     public async Task Handle(UpdateCardCommand request, CancellationToken cancellationToken)
     {
-        var updated = await cards.UpdateAsync(
+        var outcome = await cards.UpdateAsync(
             request.BoardId,
             request.CardId,
             Card.NormalizeTitle(request.Title),
             Card.NormalizeDescription(request.Description),
             request.DueDate,
+            request.Version,
             cancellationToken);
 
-        if (!updated)
+        switch (outcome)
         {
-            throw BoardErrors.CardNotFound();
+            case UpdateCardOutcome.CardNotFound:
+                throw BoardErrors.CardNotFound();
+            case UpdateCardOutcome.VersionMismatch:
+                throw new ConflictException("Card vừa được người khác sửa. Hãy tải lại rồi sửa tiếp.");
         }
     }
 }
