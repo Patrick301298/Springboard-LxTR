@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -10,6 +11,9 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "./session-cookies";
 /** Access token của request hiện tại, `null` nếu chưa đăng nhập. */
 async function getAccessToken(): Promise<string | null> {
   const cookieStore = await cookies();
+  // Với partialPrefetching, Next chạy qua được cookies() ngay cả khi dựng sẵn trang để prefetch. Dừng ở đây,
+  // vì phần sau gọi API theo từng người dùng, có đọc giờ hệ thống nên không được chạy lúc dựng sẵn.
+  await io();
   const accessToken = cookieStore.get(ACCESS_COOKIE)?.value;
   if (accessToken) return accessToken;
 
