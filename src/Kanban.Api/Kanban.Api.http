@@ -5,7 +5,13 @@ Accept: application/json
 
 ###
 
-GET {{Kanban.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{Kanban.Api_HostAddress}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "password": "Passw0rd!",
+  "displayName": "Demo"
+}
 
 ###
