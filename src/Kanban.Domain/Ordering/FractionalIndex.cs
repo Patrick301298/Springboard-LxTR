@@ -12,6 +12,12 @@ public static class FractionalIndex
     private const string Digits = "0123456789abcdefghijklmnopqrstuvwxyz";
     private const int PrefixLength = 6;
 
+    /// <summary>
+    /// Khóa dài hơn mức này thì nên đánh lại khóa cho cả list. Phải chèn liên tục hơn 100 lần vào
+    /// cùng một khe mới tới, nên việc đánh lại rất hiếm.
+    /// </summary>
+    public const int MaxLength = 32;
+
     /// <summary>Khóa đứng sau <paramref name="last"/>, hoặc khóa đầu tiên nếu <c>null</c>.</summary>
     public static string After(string? last)
     {

@@ -1,6 +1,7 @@
 using Kanban.Application.Cards;
 using Kanban.Application.Cards.CreateCard;
 using Kanban.Application.Cards.DeleteCard;
+using Kanban.Application.Cards.MoveCard;
 using Kanban.Application.Cards.UpdateCard;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -37,6 +38,16 @@ public sealed class CardsController(IMediator mediator) : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Client gửi card đứng trên chỗ thả, server tính position. Trả về card với position mới.</summary>
+    [HttpPost("cards/{cardId:guid}/move")]
+    [ProducesResponseType<CardDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Move(
+        Guid boardId, Guid cardId, MoveCardRequest request, CancellationToken cancellationToken) =>
+        Ok(await mediator.Send(
+            new MoveCardCommand(boardId, cardId, request.ListId, request.PreviousCardId), cancellationToken));
+
     [HttpDelete("cards/{cardId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(Guid boardId, Guid cardId, CancellationToken cancellationToken)
@@ -47,3 +58,5 @@ public sealed class CardsController(IMediator mediator) : ControllerBase
 }
 
 public sealed record CardRequest(string Title, string? Description);
+
+public sealed record MoveCardRequest(Guid ListId, Guid? PreviousCardId);

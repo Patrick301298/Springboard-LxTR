@@ -113,6 +113,15 @@ Content-Type: application/json
 
 ###
 
+# previousCardId là card đứng ngay trên chỗ thả, null là lên đầu list.
+POST {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/cards/{{card.response.body.$.id}}/move
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "listId": "{{list.response.body.$.id}}", "previousCardId": null }
+
+###
+
 DELETE {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/cards/{{card.response.body.$.id}}
 Authorization: Bearer {{login.response.body.$.accessToken}}
 

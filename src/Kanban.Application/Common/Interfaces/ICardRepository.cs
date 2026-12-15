@@ -1,3 +1,4 @@
+using Kanban.Application.Cards.MoveCard;
 using Kanban.Domain.Boards;
 
 namespace Kanban.Application.Common.Interfaces;
@@ -13,6 +14,10 @@ public interface ICardRepository
     /// <returns><c>false</c> nếu card không có trong board.</returns>
     Task<bool> UpdateAsync(
         Guid boardId, Guid cardId, string title, string? description, CancellationToken cancellationToken);
+
+    /// <summary>Đưa card vào ngay sau <paramref name="previousCardId"/>, hoặc lên đầu list nếu <c>null</c>.</summary>
+    Task<MoveCardResult> MoveAsync(
+        Guid boardId, Guid cardId, Guid listId, Guid? previousCardId, CancellationToken cancellationToken);
 
     /// <returns><c>false</c> nếu card không có trong board.</returns>
     Task<bool> DeleteAsync(Guid boardId, Guid cardId, CancellationToken cancellationToken);

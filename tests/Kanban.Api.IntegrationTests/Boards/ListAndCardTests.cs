@@ -216,6 +216,7 @@ public sealed class ListAndCardTests(ApiFixture fixture) : ApiTest(fixture)
         results.Add((await SendAsync(
             HttpMethod.Post, $"{lists}/{listId}/cards", caller, new { title = "X" })).StatusCode);
         results.Add((await SendAsync(HttpMethod.Put, cardUrl, caller, new { title = "X" })).StatusCode);
+        results.Add((await SendAsync(HttpMethod.Post, $"{cardUrl}/move", caller, new { listId })).StatusCode);
         results.Add((await SendAsync(HttpMethod.Delete, cardUrl, caller)).StatusCode);
         results.Add((await SendAsync(HttpMethod.Delete, $"{lists}/{listId}", caller)).StatusCode);
         return results;
