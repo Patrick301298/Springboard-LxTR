@@ -7,7 +7,7 @@ public sealed class CreateCardCommandValidator : AbstractValidator<CreateCardCom
 {
     public CreateCardCommandValidator()
     {
-        RuleFor(x => x.Title).NotEmpty().MaximumLength(Card.TitleMaxLength);
-        RuleFor(x => x.Description).MaximumLength(Card.DescriptionMaxLength);
+        RuleFor(x => x.Title).NotEmpty().MaximumLength(Card.TitleMaxLength).WithName("Tiêu đề");
+        RuleFor(x => x.Description).MaximumLength(Card.DescriptionMaxLength).WithName("Mô tả");
     }
 }

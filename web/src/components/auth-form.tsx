@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import { ErrorText } from "@/components/error-text";
 import { FormField } from "@/components/form-field";
-import { sendJson } from "@/lib/send-json";
+import { ApiError, requestApi } from "@/lib/api-client";
 import type { User } from "@/types/auth";
-import type { ProblemDetails } from "@/types/problem-details";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
-  const [problem, setProblem] = useState<ProblemDetails | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
   const [pending, setPending] = useState(false);
   const isRegister = mode === "register";
 
@@ -15,11 +15,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget));
     setPending(true);
-    setProblem(null);
+    setError(null);
 
-    const result = await sendJson<User>("POST", `/api/auth/${mode}`, values);
-    if (!result.ok) {
-      setProblem(result.problem);
+    try {
+      await requestApi<User>("POST", `/api/auth/${mode}`, values);
+    } catch (failure) {
+      setError(failure instanceof ApiError ? failure : new ApiError(0, {}));
       setPending(false);
       return;
     }
@@ -38,7 +39,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           name="displayName"
           autoComplete="name"
           maxLength={100}
-          errors={problem?.errors?.DisplayName}
+          errors={error?.fieldErrors.DisplayName}
         />
       )}
       <FormField
@@ -47,7 +48,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         type="email"
         autoComplete="email"
         maxLength={254}
-        errors={problem?.errors?.Email}
+        errors={error?.fieldErrors.Email}
       />
       <FormField
         label="Mật khẩu"
@@ -56,14 +57,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         autoComplete={isRegister ? "new-password" : "current-password"}
         minLength={isRegister ? 8 : undefined}
         maxLength={128}
-        errors={problem?.errors?.Password}
+        errors={error?.fieldErrors.Password}
       />
 
-      {problem && !problem.errors && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-          {problem.detail ?? "Có lỗi xảy ra, hãy thử lại."}
-        </p>
-      )}
+      {/* Lỗi theo field đã hiện ngay dưới từng ô. */}
+      {error && Object.keys(error.fieldErrors).length === 0 && <ErrorText error={error} />}
 
       <button
         type="submit"

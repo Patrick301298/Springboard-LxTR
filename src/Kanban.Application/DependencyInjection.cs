@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 using Kanban.Application.Boards;
 using Kanban.Application.Common.Behaviors;
@@ -19,6 +20,9 @@ public static class DependencyInjection
             config.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly);
+
+        // Giao diện chỉ có tiếng Việt, nên cố định ngôn ngữ thay vì theo Accept-Language hay máy chủ.
+        ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("vi");
 
         return services;
     }

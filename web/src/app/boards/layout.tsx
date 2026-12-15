@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LogoutButton } from "@/components/logout-button";
+import { QueryProvider } from "@/components/query-provider";
 import { getCurrentUser } from "@/lib/session";
 
 export default function BoardsLayout({ children }: LayoutProps<"/boards">) {
@@ -15,7 +16,7 @@ export default function BoardsLayout({ children }: LayoutProps<"/boards">) {
         </Suspense>
         <LogoutButton />
       </header>
-      {children}
+      <QueryProvider>{children}</QueryProvider>
     </>
   );
 }
