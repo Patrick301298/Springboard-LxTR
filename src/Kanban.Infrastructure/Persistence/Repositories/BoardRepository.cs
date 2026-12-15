@@ -1,5 +1,7 @@
 using Kanban.Application.Boards;
+using Kanban.Application.Cards;
 using Kanban.Application.Common.Interfaces;
+using Kanban.Application.Lists;
 using Kanban.Domain.Boards;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,11 +28,37 @@ internal sealed class BoardRepository(KanbanDbContext db) : IBoardRepository
             .Select(x => new BoardDto(x.Board.Id, x.Board.Name, x.Role, x.Board.CreatedAt))
             .ToListAsync(cancellationToken);
 
-    public Task<BoardDto?> FindForUserAsync(Guid boardId, Guid userId, CancellationToken cancellationToken) =>
-        MembershipsOf(userId)
+    // Hai câu query bất kể board có bao nhiêu list và card, không bị N+1.
+    public async Task<BoardDetailsDto?> FindForUserAsync(
+        Guid boardId, Guid userId, CancellationToken cancellationToken)
+    {
+        var board = await MembershipsOf(userId)
             .Where(x => x.Board.Id == boardId)
             .Select(x => new BoardDto(x.Board.Id, x.Board.Name, x.Role, x.Board.CreatedAt))
             .FirstOrDefaultAsync(cancellationToken);
+        if (board is null)
+        {
+            return null;
+        }
+
+        var lists = await db.Lists
+            .Where(list => list.BoardId == boardId)
+            .OrderBy(list => list.Position)
+            .ThenBy(list => list.Id)
+            .Select(list => new ListDto(
+                list.Id,
+                list.Name,
+                list.Position,
+                db.Cards
+                    .Where(card => card.ListId == list.Id)
+                    .OrderBy(card => card.Position)
+                    .ThenBy(card => card.Id)
+                    .Select(card => new CardDto(card.Id, card.ListId, card.Title, card.Description, card.Position))
+                    .ToList()))
+            .ToListAsync(cancellationToken);
+
+        return new BoardDetailsDto(board.Id, board.Name, board.Role, board.CreatedAt, lists);
+    }
 
     public async Task<bool> RenameAsync(Guid boardId, string name, CancellationToken cancellationToken)
     {

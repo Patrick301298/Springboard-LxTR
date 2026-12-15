@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Kanban.Api.IntegrationTests/Kanban.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Kanban.Domain.UnitTests/Kanban.Domain.UnitTests.csproj" />
   </Folder>
 </Solution>

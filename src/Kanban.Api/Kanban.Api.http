@@ -73,6 +73,50 @@ Content-Type: application/json
 
 ###
 
+# @name list
+POST {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/lists
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "name": "Cần làm" }
+
+###
+
+# @name card
+POST {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/lists/{{list.response.body.$.id}}/cards
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "title": "Card đầu tiên", "description": "Mô tả" }
+
+###
+
+PUT {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/cards/{{card.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "title": "Tên card mới", "description": null }
+
+###
+
+DELETE {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/cards/{{card.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+PATCH {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/lists/{{list.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "name": "Đang làm" }
+
+###
+
+DELETE {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/lists/{{list.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
 DELETE {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}
 Authorization: Bearer {{login.response.body.$.accessToken}}
 

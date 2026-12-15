@@ -70,7 +70,7 @@ Có: đăng nhập, tạo board, mời thành viên, list/card, kéo thả, assi
 Chưa làm: checklist, file đính kèm, comment rich text, email notification.
 
 ## Lộ trình (cập nhật trạng thái ở đây)
-- [ ] Tuần 1: khung solution, Docker Postgres, auth JWT, CRUD board/list/card (position tạm là int)
+- [x] Tuần 1: khung solution, Docker Postgres, auth JWT, CRUD board/list/card (position đã là chuỗi, tạm chỉ thêm vào cuối), integration test với Testcontainers
 - [ ] Tuần 2: Next.js login, danh sách board, trang board hiển thị list/card
 - [ ] Tuần 3: kéo thả dnd-kit, fractional indexing, optimistic UI + rollback
 - [ ] Tuần 4: SignalR, `clientMutationId`, version/409, presence

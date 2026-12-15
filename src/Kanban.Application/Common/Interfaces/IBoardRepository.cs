@@ -12,7 +12,7 @@ public interface IBoardRepository
 
     Task<IReadOnlyList<BoardDto>> ListForUserAsync(Guid userId, CancellationToken cancellationToken);
 
-    Task<BoardDto?> FindForUserAsync(Guid boardId, Guid userId, CancellationToken cancellationToken);
+    Task<BoardDetailsDto?> FindForUserAsync(Guid boardId, Guid userId, CancellationToken cancellationToken);
 
     /// <returns><c>false</c> nếu board không còn tồn tại.</returns>
     Task<bool> RenameAsync(Guid boardId, string name, CancellationToken cancellationToken);

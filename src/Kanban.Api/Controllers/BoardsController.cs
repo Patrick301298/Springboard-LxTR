@@ -29,7 +29,7 @@ public sealed class BoardsController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("{boardId:guid}")]
-    [ProducesResponseType<BoardDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<BoardDetailsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(Guid boardId, CancellationToken cancellationToken) =>
         Ok(await mediator.Send(new GetBoardQuery(boardId), cancellationToken));

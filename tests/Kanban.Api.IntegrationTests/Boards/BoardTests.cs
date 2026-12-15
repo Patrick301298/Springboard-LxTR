@@ -1,6 +1,5 @@
 using System.Net;
 using Kanban.Api.IntegrationTests.Infrastructure;
-using Kanban.Application.Auth;
 using Kanban.Application.Boards;
 using Kanban.Domain.Boards;
 using Microsoft.AspNetCore.Mvc;
@@ -133,20 +132,4 @@ public sealed class BoardTests(ApiFixture fixture) : ApiTest(fixture)
     [Fact]
     public async Task Requires_login() =>
         Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(HttpMethod.Get, "/boards", null)).StatusCode);
-
-    private async Task<Guid> CreateBoardAsync(AuthResult owner)
-    {
-        var response = await SendAsync(HttpMethod.Post, "/boards", owner, new { name = "Board" });
-        return (await ReadAsync<BoardDto>(response, HttpStatusCode.Created)).Id;
-    }
-
-    private async Task<BoardDto> GetBoardAsync(AuthResult user, Guid boardId) =>
-        await ReadAsync<BoardDto>(await SendAsync(HttpMethod.Get, $"/boards/{boardId}", user), HttpStatusCode.OK);
-
-    // Chưa có API mời thành viên nên thêm thẳng vào DB.
-    private Task<int> AddMemberAsync(Guid boardId, AuthResult user, BoardRole role) => WithDbAsync(db =>
-    {
-        db.BoardMembers.Add(new BoardMember(boardId, user.User.Id, role, DateTimeOffset.UtcNow));
-        return db.SaveChangesAsync(Ct);
-    });
 }

@@ -4,12 +4,16 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Kanban.Application.Auth;
+using Kanban.Application.Boards;
+using Kanban.Application.Cards;
+using Kanban.Application.Lists;
+using Kanban.Domain.Boards;
 using Kanban.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kanban.Api.IntegrationTests.Infrastructure;
 
-/// <summary>Lớp cha của mọi integration test: có sẵn HttpClient và các thao tác auth hay dùng.</summary>
+/// <summary>Lớp cha của mọi integration test: có sẵn HttpClient và các thao tác hay dùng để dựng dữ liệu.</summary>
 public abstract class ApiTest(ApiFixture fixture)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -68,6 +72,35 @@ public abstract class ApiTest(ApiFixture fixture)
         }
 
         return await Client.SendAsync(request, Ct);
+    }
+
+    protected async Task<Guid> CreateBoardAsync(AuthResult owner)
+    {
+        var response = await SendAsync(HttpMethod.Post, "/boards", owner, new { name = "Board" });
+        return (await ReadAsync<BoardDto>(response, HttpStatusCode.Created)).Id;
+    }
+
+    protected async Task<BoardDetailsDto> GetBoardAsync(AuthResult user, Guid boardId) =>
+        await ReadAsync<BoardDetailsDto>(await SendAsync(HttpMethod.Get, $"/boards/{boardId}", user), HttpStatusCode.OK);
+
+    // Chưa có API mời thành viên nên thêm thẳng vào DB.
+    protected Task<int> AddMemberAsync(Guid boardId, AuthResult user, BoardRole role) => WithDbAsync(db =>
+    {
+        db.BoardMembers.Add(new BoardMember(boardId, user.User.Id, role, DateTimeOffset.UtcNow));
+        return db.SaveChangesAsync(Ct);
+    });
+
+    protected async Task<ListDto> CreateListAsync(AuthResult user, Guid boardId, string name = "List")
+    {
+        var response = await SendAsync(HttpMethod.Post, $"/boards/{boardId}/lists", user, new { name });
+        return await ReadAsync<ListDto>(response, HttpStatusCode.Created);
+    }
+
+    protected async Task<CardDto> CreateCardAsync(AuthResult user, Guid boardId, Guid listId, string title = "Card")
+    {
+        var response = await SendAsync(
+            HttpMethod.Post, $"/boards/{boardId}/lists/{listId}/cards", user, new { title, description = "Mô tả" });
+        return await ReadAsync<CardDto>(response, HttpStatusCode.Created);
     }
 
     protected static async Task<T> ReadAsync<T>(HttpResponseMessage response, HttpStatusCode expected)
