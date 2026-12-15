@@ -45,3 +45,35 @@ Content-Type: application/json
 { "refreshToken": "{{login.response.body.$.refreshToken}}" }
 
 ###
+
+# @name board
+POST {{Kanban.Api_HostAddress}}/boards
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "name": "Board đầu tiên" }
+
+###
+
+GET {{Kanban.Api_HostAddress}}/boards
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+GET {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+PATCH {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "name": "Tên mới" }
+
+###
+
+DELETE {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###

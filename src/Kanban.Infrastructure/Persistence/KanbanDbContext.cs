@@ -1,3 +1,4 @@
+using Kanban.Domain.Boards;
 using Kanban.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,8 @@ public sealed class KanbanDbContext(DbContextOptions<KanbanDbContext> options) :
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshSession> RefreshSessions => Set<RefreshSession>();
+    public DbSet<Board> Boards => Set<Board>();
+    public DbSet<BoardMember> BoardMembers => Set<BoardMember>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(KanbanDbContext).Assembly);

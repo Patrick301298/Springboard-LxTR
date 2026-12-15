@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Kanban.Application.Auth;
 using Kanban.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,6 +12,11 @@ namespace Kanban.Api.IntegrationTests.Infrastructure;
 /// <summary>Lớp cha của mọi integration test: có sẵn HttpClient và các thao tác auth hay dùng.</summary>
 public abstract class ApiTest(ApiFixture fixture)
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
     protected const string Password = "Passw0rd!x";
 
     protected HttpClient Client { get; } = fixture.Factory.CreateClient();
@@ -40,9 +47,21 @@ public abstract class ApiTest(ApiFixture fixture)
     protected Task<HttpResponseMessage> RefreshAsync(string refreshToken) =>
         PostAsync("/auth/refresh", new { refreshToken });
 
-    protected async Task<HttpResponseMessage> GetMeAsync(string? accessToken)
+    protected Task<HttpResponseMessage> GetMeAsync(string? accessToken) =>
+        SendWithTokenAsync(HttpMethod.Get, "/auth/me", accessToken, null);
+
+    /// <param name="user">Người gọi, <c>null</c> là chưa đăng nhập.</param>
+    protected Task<HttpResponseMessage> SendAsync(
+        HttpMethod method, string url, AuthResult? user, object? body = null) =>
+        SendWithTokenAsync(method, url, user?.AccessToken, body);
+
+    private async Task<HttpResponseMessage> SendWithTokenAsync(
+        HttpMethod method, string url, string? accessToken, object? body)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/auth/me");
+        using var request = new HttpRequestMessage(method, url)
+        {
+            Content = body is null ? null : JsonContent.Create(body)
+        };
         if (accessToken is not null)
         {
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
@@ -54,7 +73,7 @@ public abstract class ApiTest(ApiFixture fixture)
     protected static async Task<T> ReadAsync<T>(HttpResponseMessage response, HttpStatusCode expected)
     {
         Assert.Equal(expected, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<T>(Ct);
+        var body = await response.Content.ReadFromJsonAsync<T>(JsonOptions, Ct);
         Assert.NotNull(body);
         return body;
     }

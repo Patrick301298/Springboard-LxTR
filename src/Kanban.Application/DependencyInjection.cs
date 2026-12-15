@@ -1,4 +1,5 @@
 using FluentValidation;
+using Kanban.Application.Boards;
 using Kanban.Application.Common.Behaviors;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +14,8 @@ public static class DependencyInjection
         services.AddMediatR(config =>
         {
             config.RegisterServicesFromAssembly(assembly);
+            // Thứ tự quan trọng: kiểm tra quyền trước, để người ngoài không nhận được lỗi validation.
+            config.AddOpenBehavior(typeof(BoardAuthorizationBehavior<,>));
             config.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly);

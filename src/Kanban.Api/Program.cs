@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Kanban.Api.Auth;
 using Kanban.Api.Middleware;
 using Kanban.Application;
@@ -9,7 +11,12 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddJwtAuthentication();
-builder.Services.AddControllers();
+// Enum gửi dạng chữ ("owner"). Controller và OpenAPI đọc hai cấu hình JSON khác nhau nên phải đặt cả hai.
+var enumConverter = new JsonStringEnumConverter(JsonNamingPolicy.CamelCase);
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(enumConverter));
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(enumConverter));
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();

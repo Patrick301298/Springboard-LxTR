@@ -43,7 +43,7 @@ Quy tắc phụ thuộc: Domain ← Application ← Infrastructure/Api. Domain k
 2. **Optimistic UI:** client cập nhật ngay khi thả, gọi API ở nền, lỗi thì rollback. Mỗi mutation gửi kèm `clientMutationId`.
 3. **Realtime:** SignalR, mỗi board là một group (`board:{id}`). Server phát sự kiện kèm `clientMutationId` để client của chính người thao tác bỏ qua, tránh giật.
 4. **Xung đột:** cột `version` (hoặc `xmin`) trên `cards`. Update lệch version trả `409 Conflict`, client tải lại card.
-5. **Phân quyền:** kiểm tra theo `board_members` ở tầng Application, không chỉ ở controller.
+5. **Phân quyền:** kiểm tra theo `board_members` ở tầng Application, không chỉ ở controller. Command/query trên một board phải implement `IBoardRequest`. Người ngoài board nhận 404 (không lộ board tồn tại), thành viên thiếu role nhận 403.
 6. **Auth:** access token ngắn hạn + refresh token xoay vòng, lưu hash refresh token trong DB. Frontend không để token trong `localStorage`, ưu tiên cookie httpOnly qua BFF/route handler của Next.js.
 
 ## Quy ước code

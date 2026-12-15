@@ -22,16 +22,10 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
             {
                 Status = StatusCodes.Status400BadRequest
             },
-            ConflictException ex => new ProblemDetails
-            {
-                Status = StatusCodes.Status409Conflict,
-                Detail = ex.Message
-            },
-            UnauthorizedException ex => new ProblemDetails
-            {
-                Status = StatusCodes.Status401Unauthorized,
-                Detail = ex.Message
-            },
+            UnauthorizedException => Problem(StatusCodes.Status401Unauthorized, exception),
+            ForbiddenException => Problem(StatusCodes.Status403Forbidden, exception),
+            NotFoundException => Problem(StatusCodes.Status404NotFound, exception),
+            ConflictException => Problem(StatusCodes.Status409Conflict, exception),
             _ => null
         };
 
@@ -47,4 +41,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
             ProblemDetails = problem
         });
     }
+
+    private static ProblemDetails Problem(int status, Exception exception) =>
+        new() { Status = status, Detail = exception.Message };
 }
