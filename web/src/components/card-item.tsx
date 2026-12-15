@@ -6,15 +6,16 @@ import { useState } from "react";
 import { CardDialog } from "@/components/card-dialog";
 import { CardFace } from "@/components/card-face";
 import type { DropData } from "@/lib/card-collision";
-import type { Card } from "@/types/board";
+import type { Card, Label } from "@/types/board";
 
 interface CardItemProps {
   boardId: string;
   card: Card;
+  labels: Label[];
   canEdit: boolean;
 }
 
-export function CardItem({ boardId, card, canEdit }: CardItemProps) {
+export function CardItem({ boardId, card, labels, canEdit }: CardItemProps) {
   const [open, setOpen] = useState(false);
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
     id: card.id,
@@ -36,9 +37,11 @@ export function CardItem({ boardId, card, canEdit }: CardItemProps) {
         className="w-full rounded-md"
         {...(canEdit && { ...attributes, ...listeners })}
       >
-        <CardFace card={card} />
+        <CardFace card={card} labels={labels} />
       </button>
-      {open && <CardDialog boardId={boardId} card={card} canEdit={canEdit} onClose={() => setOpen(false)} />}
+      {open && (
+        <CardDialog boardId={boardId} card={card} labels={labels} canEdit={canEdit} onClose={() => setOpen(false)} />
+      )}
     </li>
   );
 }

@@ -9,7 +9,16 @@ const board = (...lists: string[]): BoardList[] =>
     id: String(index),
     name: `List ${index}`,
     position: String(index),
-    cards: [...titles].map((id) => ({ id, listId: String(index), title: id, description: null, position: id })),
+    cards: [...titles].map((id) => ({
+      id,
+      listId: String(index),
+      title: id,
+      description: null,
+      position: id,
+      dueDate: null,
+      assignees: [],
+      labelIds: [],
+    })),
   }));
 
 const show = (lists: BoardList[]) => lists.map((list) => list.cards.map((card) => card.id).join(""));

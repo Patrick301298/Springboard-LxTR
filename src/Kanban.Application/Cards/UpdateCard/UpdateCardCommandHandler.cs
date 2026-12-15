@@ -14,6 +14,7 @@ public sealed class UpdateCardCommandHandler(ICardRepository cards) : IRequestHa
             request.CardId,
             Card.NormalizeTitle(request.Title),
             Card.NormalizeDescription(request.Description),
+            request.DueDate,
             cancellationToken);
 
         if (!updated)

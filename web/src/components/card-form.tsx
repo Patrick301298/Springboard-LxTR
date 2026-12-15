@@ -21,7 +21,12 @@ export function CardForm({ boardId, card, onClose }: CardFormProps) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     updateCard.mutate(
-      { title: String(form.get("title")), description: String(form.get("description")) },
+      {
+        title: String(form.get("title")),
+        description: String(form.get("description")),
+        // Ô ngày để trống cho chuỗi rỗng, API cần null.
+        dueDate: String(form.get("dueDate")) || null,
+      },
       { onSuccess: onClose },
     );
   }
@@ -56,6 +61,18 @@ export function CardForm({ boardId, card, onClose }: CardFormProps) {
           maxLength={5000}
           defaultValue={card.description ?? ""}
           className="rounded-md border border-current/20 bg-transparent px-3 py-2 text-sm"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={`${id}-due-date`} className="text-sm font-medium">
+          Hạn
+        </label>
+        <input
+          id={`${id}-due-date`}
+          name="dueDate"
+          type="date"
+          defaultValue={card.dueDate ?? ""}
+          className="self-start rounded-md border border-current/20 bg-transparent px-3 py-2 text-sm dark:scheme-dark"
         />
       </div>
 

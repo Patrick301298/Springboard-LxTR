@@ -6,15 +6,16 @@ import { AddCard } from "@/components/add-card";
 import { CardItem } from "@/components/card-item";
 import { ListHeader } from "@/components/list-header";
 import type { DropData } from "@/lib/card-collision";
-import type { BoardList } from "@/types/board";
+import type { BoardList, Label } from "@/types/board";
 
 interface ListColumnProps {
   boardId: string;
   list: BoardList;
+  labels: Label[];
   canEdit: boolean;
 }
 
-export function ListColumn({ boardId, list, canEdit }: ListColumnProps) {
+export function ListColumn({ boardId, list, labels, canEdit }: ListColumnProps) {
   const { setNodeRef } = useDroppable({ id: list.id, data: { type: "list" } satisfies DropData, disabled: !canEdit });
 
   return (
@@ -26,7 +27,7 @@ export function ListColumn({ boardId, list, canEdit }: ListColumnProps) {
           {list.cards.length > 0 && (
             <ul className="flex flex-col gap-2">
               {list.cards.map((card) => (
-                <CardItem key={card.id} boardId={boardId} card={card} canEdit={canEdit} />
+                <CardItem key={card.id} boardId={boardId} card={card} labels={labels} canEdit={canEdit} />
               ))}
             </ul>
           )}

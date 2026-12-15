@@ -4,6 +4,7 @@ using Kanban.Application.Common.Interfaces;
 using Kanban.Domain.Boards;
 using Kanban.Domain.Ordering;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Kanban.Infrastructure.Persistence.Repositories;
 
@@ -36,9 +37,17 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
     }
 
     public async Task<bool> UpdateAsync(
-        Guid boardId, Guid cardId, string title, string? description, CancellationToken cancellationToken) =>
+        Guid boardId,
+        Guid cardId,
+        string title,
+        string? description,
+        DateOnly? dueDate,
+        CancellationToken cancellationToken) =>
         await Find(boardId, cardId).ExecuteUpdateAsync(
-            s => s.SetProperty(x => x.Title, title).SetProperty(x => x.Description, description),
+            s => s
+                .SetProperty(x => x.Title, title)
+                .SetProperty(x => x.Description, description)
+                .SetProperty(x => x.DueDate, dueDate),
             cancellationToken) == 1;
 
     public async Task<MoveCardResult> MoveAsync(
@@ -57,7 +66,7 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
         }
 
         var card = await Find(boardId, cardId)
-            .Select(x => new CardDto(x.Id, x.ListId, x.Title, x.Description, x.Position))
+            .SelectDto(db)
             .FirstOrDefaultAsync(cancellationToken);
         if (card is null)
         {
@@ -115,6 +124,84 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
 
     public async Task<bool> DeleteAsync(Guid boardId, Guid cardId, CancellationToken cancellationToken) =>
         await Find(boardId, cardId).ExecuteDeleteAsync(cancellationToken) == 1;
+
+    public Task<CardLinkOutcome> AssignAsync(
+        Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken) =>
+        LinkAsync(
+            boardId,
+            cardId,
+            db.BoardMembers.Where(x => x.BoardId == boardId && x.UserId == userId),
+            $"""
+            INSERT INTO card_assignees (card_id, user_id, board_id) VALUES ({cardId}, {userId}, {boardId})
+            ON CONFLICT DO NOTHING
+            """,
+            cancellationToken);
+
+    public Task<bool> UnassignAsync(
+        Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken) =>
+        UnlinkAsync(
+            boardId, cardId, db.CardAssignees.Where(x => x.CardId == cardId && x.UserId == userId), cancellationToken);
+
+    public Task<CardLinkOutcome> AddLabelAsync(
+        Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken) =>
+        LinkAsync(
+            boardId,
+            cardId,
+            // Khóa ngoại không biết label thuộc board nào, nên phải lọc board ở đây.
+            db.Labels.Where(x => x.Id == labelId && x.BoardId == boardId),
+            $"INSERT INTO card_labels (card_id, label_id) VALUES ({cardId}, {labelId}) ON CONFLICT DO NOTHING",
+            cancellationToken);
+
+    public Task<bool> RemoveLabelAsync(
+        Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken) =>
+        UnlinkAsync(
+            boardId, cardId, db.CardLabels.Where(x => x.CardId == cardId && x.LabelId == labelId), cancellationToken);
+
+    /// <param name="target">Thành viên hoặc label, đã lọc theo board.</param>
+    /// <param name="insert">Câu lệnh có ON CONFLICT DO NOTHING, để gắn hai lần vẫn thành công.</param>
+    private async Task<CardLinkOutcome> LinkAsync<TTarget>(
+        Guid boardId,
+        Guid cardId,
+        IQueryable<TTarget> target,
+        FormattableString insert,
+        CancellationToken cancellationToken)
+    {
+        if (!await Find(boardId, cardId).AnyAsync(cancellationToken))
+        {
+            return CardLinkOutcome.CardNotFound;
+        }
+
+        if (!await target.AnyAsync(cancellationToken))
+        {
+            return CardLinkOutcome.TargetNotFound;
+        }
+
+        try
+        {
+            await db.Database.ExecuteSqlAsync(insert, cancellationToken);
+            return CardLinkOutcome.Linked;
+        }
+        // Card, thành viên hoặc label bị xóa ngay sau khi kiểm tra ở trên.
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
+        {
+            return await Find(boardId, cardId).AnyAsync(cancellationToken)
+                ? CardLinkOutcome.TargetNotFound
+                : CardLinkOutcome.CardNotFound;
+        }
+    }
+
+    /// <returns><c>false</c> nếu card không có trong board.</returns>
+    private async Task<bool> UnlinkAsync<TLink>(
+        Guid boardId, Guid cardId, IQueryable<TLink> link, CancellationToken cancellationToken)
+    {
+        if (!await Find(boardId, cardId).AnyAsync(cancellationToken))
+        {
+            return false;
+        }
+
+        await link.ExecuteDeleteAsync(cancellationToken);
+        return true;
+    }
 
     /// <returns><c>false</c> nếu list không có trong board.</returns>
     private async Task<bool> LockListAsync(Guid boardId, Guid listId, CancellationToken cancellationToken)

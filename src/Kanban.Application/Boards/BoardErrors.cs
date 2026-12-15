@@ -10,5 +10,7 @@ internal static class BoardErrors
 
     public static NotFoundException CardNotFound() => new("Không tìm thấy card trong board này.");
 
+    public static NotFoundException LabelNotFound() => new("Không tìm thấy label trong board này.");
+
     public static NotFoundException MemberNotFound() => new("Người này không phải thành viên của board.");
 }

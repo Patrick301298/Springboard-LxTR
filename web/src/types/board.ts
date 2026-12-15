@@ -10,6 +10,7 @@ export interface Board {
 
 /** Board kèm toàn bộ list và card, đã sắp theo position. */
 export interface BoardDetails extends Board {
+  labels: Label[];
   lists: BoardList[];
 }
 
@@ -26,4 +27,22 @@ export interface Card {
   title: string;
   description: string | null;
   position: string;
+  /** Dạng "YYYY-MM-DD". */
+  dueDate: string | null;
+  assignees: Assignee[];
+  /** Tên và màu nằm ở `labels` của board. */
+  labelIds: string[];
+}
+
+export interface Assignee {
+  userId: string;
+  displayName: string;
+}
+
+export type LabelColor = "gray" | "red" | "orange" | "yellow" | "green" | "blue" | "purple" | "pink";
+
+export interface Label {
+  id: string;
+  name: string;
+  color: LabelColor;
 }

@@ -19,15 +19,16 @@ import { useCardDrag } from "@/hooks/use-card-drag";
 import { useMoveCard } from "@/hooks/use-move-card";
 import { cardCollision } from "@/lib/card-collision";
 import { dragAnnouncements, dragInstructions } from "@/lib/drag-announcements";
-import type { BoardList } from "@/types/board";
+import type { BoardList, Label } from "@/types/board";
 
 interface BoardCanvasProps {
   boardId: string;
   lists: BoardList[];
+  labels: Label[];
   canEdit: boolean;
 }
 
-export function BoardCanvas({ boardId, lists: serverLists, canEdit }: BoardCanvasProps) {
+export function BoardCanvas({ boardId, lists: serverLists, labels, canEdit }: BoardCanvasProps) {
   const { lists, move, error } = useMoveCard(boardId, serverLists);
   const { shownLists, activeCard, ...handlers } = useCardDrag(lists, move);
 
@@ -63,12 +64,14 @@ export function BoardCanvas({ boardId, lists: serverLists, canEdit }: BoardCanva
       >
         <div className="flex flex-1 gap-4 overflow-x-auto pb-4">
           {shownLists.map((list) => (
-            <ListColumn key={list.id} boardId={boardId} list={list} canEdit={canEdit} />
+            <ListColumn key={list.id} boardId={boardId} list={list} labels={labels} canEdit={canEdit} />
           ))}
           {canEdit && <AddList boardId={boardId} />}
         </div>
         {/* Bản sao bay theo con trỏ, nằm ngoài cột nên không bị vùng cuộn cắt mất. */}
-        <DragOverlay dropAnimation={null}>{activeCard && <CardFace card={activeCard} lifted />}</DragOverlay>
+        <DragOverlay dropAnimation={null}>
+          {activeCard && <CardFace card={activeCard} labels={labels} lifted />}
+        </DragOverlay>
       </DndContext>
     </>
   );

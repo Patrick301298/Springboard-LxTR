@@ -115,6 +115,10 @@ namespace Kanban.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(5000)")
                         .HasColumnName("description");
 
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
                     b.Property<Guid>("ListId")
                         .HasColumnType("uuid")
                         .HasColumnName("list_id");
@@ -138,6 +142,79 @@ namespace Kanban.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_cards_list_id_position");
 
                     b.ToTable("cards", (string)null);
+                });
+
+            modelBuilder.Entity("Kanban.Domain.Boards.CardAssignee", b =>
+                {
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("card_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("BoardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("board_id");
+
+                    b.HasKey("CardId", "UserId")
+                        .HasName("pk_card_assignees");
+
+                    b.HasIndex("BoardId", "UserId")
+                        .HasDatabaseName("ix_card_assignees_board_id_user_id");
+
+                    b.ToTable("card_assignees", (string)null);
+                });
+
+            modelBuilder.Entity("Kanban.Domain.Boards.CardLabel", b =>
+                {
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("card_id");
+
+                    b.Property<Guid>("LabelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("label_id");
+
+                    b.HasKey("CardId", "LabelId")
+                        .HasName("pk_card_labels");
+
+                    b.HasIndex("LabelId")
+                        .HasDatabaseName("ix_card_labels_label_id");
+
+                    b.ToTable("card_labels", (string)null);
+                });
+
+            modelBuilder.Entity("Kanban.Domain.Boards.Label", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BoardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("board_id");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("color");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_labels");
+
+                    b.HasIndex("BoardId")
+                        .HasDatabaseName("ix_labels_board_id");
+
+                    b.ToTable("labels", (string)null);
                 });
 
             modelBuilder.Entity("Kanban.Domain.Users.RefreshSession", b =>
@@ -248,6 +325,50 @@ namespace Kanban.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_cards_lists_list_id");
+                });
+
+            modelBuilder.Entity("Kanban.Domain.Boards.CardAssignee", b =>
+                {
+                    b.HasOne("Kanban.Domain.Boards.Card", null)
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_assignees_cards_card_id");
+
+                    b.HasOne("Kanban.Domain.Boards.BoardMember", null)
+                        .WithMany()
+                        .HasForeignKey("BoardId", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_assignees_board_members_board_id_user_id");
+                });
+
+            modelBuilder.Entity("Kanban.Domain.Boards.CardLabel", b =>
+                {
+                    b.HasOne("Kanban.Domain.Boards.Card", null)
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_labels_cards_card_id");
+
+                    b.HasOne("Kanban.Domain.Boards.Label", null)
+                        .WithMany()
+                        .HasForeignKey("LabelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_labels_labels_label_id");
+                });
+
+            modelBuilder.Entity("Kanban.Domain.Boards.Label", b =>
+                {
+                    b.HasOne("Kanban.Domain.Boards.Board", null)
+                        .WithMany()
+                        .HasForeignKey("BoardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_labels_boards_board_id");
                 });
 
             modelBuilder.Entity("Kanban.Domain.Users.RefreshSession", b =>

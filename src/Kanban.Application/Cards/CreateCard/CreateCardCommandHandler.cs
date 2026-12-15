@@ -12,9 +12,10 @@ public sealed class CreateCardCommandHandler(ICardRepository cards) : IRequestHa
         var card = await cards.AppendAsync(
             request.BoardId,
             request.ListId,
-            position => Card.Create(request.ListId, request.Title, request.Description, position),
+            position => Card.Create(request.ListId, request.Title, request.Description, position, request.DueDate),
             cancellationToken) ?? throw BoardErrors.ListNotFound();
 
-        return new CardDto(card.Id, card.ListId, card.Title, card.Description, card.Position);
+        return new CardDto(
+            card.Id, card.ListId, card.Title, card.Description, card.Position, card.DueDate, [], []);
     }
 }

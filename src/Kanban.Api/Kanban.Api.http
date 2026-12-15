@@ -109,7 +109,26 @@ PUT {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/cards/{{card.
 Authorization: Bearer {{login.response.body.$.accessToken}}
 Content-Type: application/json
 
-{ "title": "Tên card mới", "description": null }
+{ "title": "Tên card mới", "description": null, "dueDate": "2026-12-31" }
+
+###
+
+# @name label
+POST {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/labels
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "name": "Gấp", "color": "red" }
+
+###
+
+PUT {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/cards/{{card.response.body.$.id}}/labels/{{label.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+PUT {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/cards/{{card.response.body.$.id}}/assignees/{{login.response.body.$.user.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ###
 

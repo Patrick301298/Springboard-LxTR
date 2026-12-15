@@ -21,6 +21,10 @@ public abstract class ApiTest(ApiFixture fixture)
         Converters = { new JsonStringEnumConverter() }
     };
 
+    /// <summary>So theo nội dung. Equals của record so hai danh sách bên trong theo tham chiếu.</summary>
+    protected static IEqualityComparer<CardDto> SameCard { get; } = EqualityComparer<CardDto>.Create(
+        (x, y) => JsonSerializer.Serialize(x) == JsonSerializer.Serialize(y), x => x.Id.GetHashCode());
+
     protected const string Password = "Passw0rd!x";
 
     protected HttpClient Client { get; } = fixture.Factory.CreateClient();

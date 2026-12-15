@@ -1,3 +1,4 @@
+using Kanban.Application.Cards;
 using Kanban.Application.Cards.MoveCard;
 using Kanban.Domain.Boards;
 
@@ -13,7 +14,12 @@ public interface ICardRepository
 
     /// <returns><c>false</c> nếu card không có trong board.</returns>
     Task<bool> UpdateAsync(
-        Guid boardId, Guid cardId, string title, string? description, CancellationToken cancellationToken);
+        Guid boardId,
+        Guid cardId,
+        string title,
+        string? description,
+        DateOnly? dueDate,
+        CancellationToken cancellationToken);
 
     /// <summary>Đưa card vào ngay sau <paramref name="previousCardId"/>, hoặc lên đầu list nếu <c>null</c>.</summary>
     Task<MoveCardResult> MoveAsync(
@@ -21,4 +27,14 @@ public interface ICardRepository
 
     /// <returns><c>false</c> nếu card không có trong board.</returns>
     Task<bool> DeleteAsync(Guid boardId, Guid cardId, CancellationToken cancellationToken);
+
+    Task<CardLinkOutcome> AssignAsync(Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken);
+
+    /// <returns><c>false</c> nếu card không có trong board.</returns>
+    Task<bool> UnassignAsync(Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken);
+
+    Task<CardLinkOutcome> AddLabelAsync(Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken);
+
+    /// <returns><c>false</c> nếu card không có trong board.</returns>
+    Task<bool> RemoveLabelAsync(Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken);
 }

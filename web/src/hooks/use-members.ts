@@ -1,5 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { requestApi } from "@/lib/api-client";
+import { boardQuery } from "@/lib/board-query";
 import type { AssignableRole, Member } from "@/types/member";
 
 const membersQuery = (boardId: string) =>
@@ -15,7 +16,12 @@ function useMemberMutation<TVariables, TData>(boardId: string, mutationFn: (vari
 
   return useMutation<TData, Error, TVariables>({
     mutationFn,
-    onSettled: () => queryClient.invalidateQueries(membersQuery(boardId)),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries(membersQuery(boardId)),
+        // Xóa thành viên thì API cũng gỡ họ khỏi các card.
+        queryClient.invalidateQueries(boardQuery(boardId)),
+      ]),
   });
 }
 

@@ -11,17 +11,22 @@ public sealed class Card
     public string? Description { get; private set; }
     public string Position { get; private set; }
 
-    private Card(Guid id, Guid listId, string title, string? description, string position)
+    /// <summary>Chỉ có ngày, không có giờ, nên mọi múi giờ đều thấy cùng một hạn.</summary>
+    public DateOnly? DueDate { get; private set; }
+
+    private Card(Guid id, Guid listId, string title, string? description, string position, DateOnly? dueDate)
     {
         Id = id;
         ListId = listId;
         Title = title;
         Description = description;
         Position = position;
+        DueDate = dueDate;
     }
 
-    public static Card Create(Guid listId, string title, string? description, string position) =>
-        new(Guid.CreateVersion7(), listId, NormalizeTitle(title), NormalizeDescription(description), position);
+    public static Card Create(
+        Guid listId, string title, string? description, string position, DateOnly? dueDate) =>
+        new(Guid.CreateVersion7(), listId, NormalizeTitle(title), NormalizeDescription(description), position, dueDate);
 
     public static string NormalizeTitle(string title)
     {

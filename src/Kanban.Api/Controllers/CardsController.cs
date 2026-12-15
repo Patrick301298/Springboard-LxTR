@@ -1,7 +1,11 @@
 using Kanban.Application.Cards;
+using Kanban.Application.Cards.AddCardLabel;
+using Kanban.Application.Cards.AssignMember;
 using Kanban.Application.Cards.CreateCard;
 using Kanban.Application.Cards.DeleteCard;
 using Kanban.Application.Cards.MoveCard;
+using Kanban.Application.Cards.RemoveCardLabel;
+using Kanban.Application.Cards.UnassignMember;
 using Kanban.Application.Cards.UpdateCard;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +26,8 @@ public sealed class CardsController(IMediator mediator) : ControllerBase
         Guid boardId, Guid listId, CardRequest request, CancellationToken cancellationToken)
     {
         var card = await mediator.Send(
-            new CreateCardCommand(boardId, listId, request.Title, request.Description), cancellationToken);
+            new CreateCardCommand(boardId, listId, request.Title, request.Description, request.DueDate),
+            cancellationToken);
         return StatusCode(StatusCodes.Status201Created, card);
     }
 
@@ -34,7 +39,8 @@ public sealed class CardsController(IMediator mediator) : ControllerBase
         Guid boardId, Guid cardId, CardRequest request, CancellationToken cancellationToken)
     {
         await mediator.Send(
-            new UpdateCardCommand(boardId, cardId, request.Title, request.Description), cancellationToken);
+            new UpdateCardCommand(boardId, cardId, request.Title, request.Description, request.DueDate),
+            cancellationToken);
         return NoContent();
     }
 
@@ -55,8 +61,45 @@ public sealed class CardsController(IMediator mediator) : ControllerBase
         await mediator.Send(new DeleteCardCommand(boardId, cardId), cancellationToken);
         return NoContent();
     }
+
+    // Gắn và gỡ từng cái một thay vì gửi cả danh sách, để hai người cùng sửa một card không ghi đè nhau.
+    [HttpPut("cards/{cardId:guid}/assignees/{userId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> AssignMember(
+        Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken)
+    {
+        await mediator.Send(new AssignMemberCommand(boardId, cardId, userId), cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("cards/{cardId:guid}/assignees/{userId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> UnassignMember(
+        Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken)
+    {
+        await mediator.Send(new UnassignMemberCommand(boardId, cardId, userId), cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("cards/{cardId:guid}/labels/{labelId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> AddCardLabel(
+        Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken)
+    {
+        await mediator.Send(new AddCardLabelCommand(boardId, cardId, labelId), cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete("cards/{cardId:guid}/labels/{labelId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> RemoveCardLabel(
+        Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken)
+    {
+        await mediator.Send(new RemoveCardLabelCommand(boardId, cardId, labelId), cancellationToken);
+        return NoContent();
+    }
 }
 
-public sealed record CardRequest(string Title, string? Description);
+public sealed record CardRequest(string Title, string? Description, DateOnly? DueDate);
 
 public sealed record MoveCardRequest(Guid ListId, Guid? PreviousCardId);

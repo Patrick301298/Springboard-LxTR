@@ -24,7 +24,7 @@ export function BoardView({ boardId }: { boardId: string }) {
       <BoardHeader board={board} />
       <ErrorText error={error} />
       {board.lists.length === 0 && !canEdit && <p className="opacity-70">Board này chưa có list nào.</p>}
-      <BoardCanvas boardId={boardId} lists={board.lists} canEdit={canEdit} />
+      <BoardCanvas boardId={boardId} lists={board.lists} labels={board.labels} canEdit={canEdit} />
     </>
   );
 }

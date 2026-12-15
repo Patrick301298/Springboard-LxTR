@@ -10,7 +10,7 @@ import type { BoardList, Card } from "@/types/board";
  * Tải lại cả khi lỗi, vì lỗi thường nghĩa là dữ liệu đang hiện đã cũ (ví dụ card vừa bị người khác
  * xóa). `onSettled` trả về promise nên `isPending` kéo dài tới khi giao diện có dữ liệu mới.
  */
-function useBoardMutation<TVariables, TData>(boardId: string, mutationFn: (variables: TVariables) => Promise<TData>) {
+export function useBoardMutation<TVariables, TData>(boardId: string, mutationFn: (variables: TVariables) => Promise<TData>) {
   const queryClient = useQueryClient();
 
   return useMutation<TData, Error, TVariables>({
@@ -35,13 +35,26 @@ export const useCreateCard = (boardId: string, listId: string) =>
     requestApi<Card>("POST", `/api/boards/${boardId}/lists/${listId}/cards`, { title }),
   );
 
-/** API thay toàn bộ nội dung card, nên luôn phải gửi đủ cả hai. */
-export type CardContent = Pick<Card, "title" | "description">;
+/** API thay toàn bộ nội dung card, nên luôn phải gửi đủ cả ba. */
+export type CardContent = Pick<Card, "title" | "description" | "dueDate">;
 
 export const useUpdateCard = (boardId: string, cardId: string) =>
   useBoardMutation(boardId, (content: CardContent) =>
     requestApi<void>("PUT", `/api/boards/${boardId}/cards/${cardId}`, content),
   );
+
+export interface CardLink {
+  type: "assignees" | "labels";
+  id: string;
+}
+
+/** Gắn (`true`) hoặc gỡ (`false`) một người hay một label. */
+export const useCardLink = (boardId: string, cardId: string, { type, id }: CardLink) =>
+  useBoardMutation(boardId, (linked: boolean) => {
+    const url = `/api/boards/${boardId}/cards/${cardId}/${type}/${id}`;
+    // Body rỗng vì route handler chỉ nhận PUT dạng JSON.
+    return linked ? requestApi<void>("PUT", url, {}) : requestApi<void>("DELETE", url);
+  });
 
 export const useDeleteCard = (boardId: string, cardId: string) =>
   useBoardMutation<void, void>(boardId, () => requestApi("DELETE", `/api/boards/${boardId}/cards/${cardId}`));

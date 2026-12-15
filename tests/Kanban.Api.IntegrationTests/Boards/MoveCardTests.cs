@@ -27,10 +27,12 @@ public sealed class MoveCardTests(ApiFixture fixture) : ApiTest(fixture)
         var list = (await GetBoardAsync(owner, boardId)).Lists[0];
         Assert.Equal(expected, Titles(list.Cards));
         // Response phải khớp với DB, vì client sẽ dùng position này.
-        Assert.Contains(moved, list.Cards);
+        Assert.Contains(moved, list.Cards, SameCard);
         // Chỉ card được kéo đổi khóa.
         Assert.Equal(
-            cards.Where(x => x.Id != moved.Id).ToHashSet(), list.Cards.Where(x => x.Id != moved.Id).ToHashSet());
+            cards.Where(x => x.Id != moved.Id),
+            list.Cards.Where(x => x.Id != moved.Id).OrderBy(x => x.Title),
+            SameCard);
     }
 
     [Fact]
@@ -41,9 +43,9 @@ public sealed class MoveCardTests(ApiFixture fixture) : ApiTest(fixture)
         await SendAsync(HttpMethod.Delete, $"/boards/{boardId}/cards/{cards[1].Id}", owner);
         await SendAsync(HttpMethod.Delete, $"/boards/{boardId}/cards/{cards[2].Id}", owner);
 
-        Assert.Equal(cards[0], await MoveAsync(owner, boardId, cards[0], listId, null));
-        Assert.Equal(cards[3], await MoveAsync(owner, boardId, cards[3], listId, cards[0]));
-        Assert.Equal(cards[4], await MoveAsync(owner, boardId, cards[4], listId, cards[3]));
+        Assert.Equal(cards[0], await MoveAsync(owner, boardId, cards[0], listId, null), SameCard);
+        Assert.Equal(cards[3], await MoveAsync(owner, boardId, cards[3], listId, cards[0]), SameCard);
+        Assert.Equal(cards[4], await MoveAsync(owner, boardId, cards[4], listId, cards[3]), SameCard);
     }
 
     [Fact]
@@ -90,8 +92,8 @@ public sealed class MoveCardTests(ApiFixture fixture) : ApiTest(fixture)
         var board = await GetBoardAsync(owner, boardId);
         Assert.Equal("ADBC", Titles(board.Lists[0].Cards));
         Assert.Equal(["000001", "000002", "000003", "000004"], board.Lists[0].Cards.Select(x => x.Position));
-        Assert.Contains(moved, board.Lists[0].Cards);
-        Assert.Equal([untouched], board.Lists[1].Cards);
+        Assert.Contains(moved, board.Lists[0].Cards, SameCard);
+        Assert.Equal([untouched], board.Lists[1].Cards, SameCard);
     }
 
     [Fact]
@@ -110,7 +112,7 @@ public sealed class MoveCardTests(ApiFixture fixture) : ApiTest(fixture)
         var result = (await GetBoardAsync(owner, boardId)).Lists[1].Cards;
         Assert.Equal(21, result.Count);
         Assert.Equal(21, result.Select(x => x.Position).Distinct().Count());
-        Assert.Equal(anchor, result[0]);
+        Assert.Equal(anchor, result[0], SameCard);
     }
 
     /// <summary>Kéo ngược chiều giữa hai list, lần nào cũng phải đánh lại khóa: dễ deadlock nhất.</summary>
@@ -172,7 +174,7 @@ public sealed class MoveCardTests(ApiFixture fixture) : ApiTest(fixture)
 
         Assert.Equal(HttpStatusCode.NotFound, toOther.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, fromOther.StatusCode);
-        Assert.Equal([cards[0]], (await GetBoardAsync(owner, boardId)).Lists[0].Cards);
+        Assert.Equal([cards[0]], (await GetBoardAsync(owner, boardId)).Lists[0].Cards, SameCard);
         Assert.Equal(listId, cards[0].ListId);
     }
 

@@ -73,7 +73,7 @@ Chưa làm: checklist, file đính kèm, comment rich text, email notification.
 ## Lộ trình (cập nhật trạng thái ở đây)
 - [x] Tuần 1: khung solution, Docker Postgres, auth JWT, CRUD board/list/card (position đã là chuỗi, tạm chỉ thêm vào cuối), integration test với Testcontainers
 - [x] Tuần 2: Next.js login, danh sách board, trang board hiển thị list/card, mời thành viên
-- [ ] Tuần 3: kéo thả dnd-kit, fractional indexing, optimistic UI + rollback. Sau đó: assignee, due date, label
+- [x] Tuần 3: kéo thả dnd-kit, fractional indexing, optimistic UI + rollback. Sau đó: assignee, due date, label
 - [ ] Tuần 4: SignalR, `clientMutationId`, version/409, presence
 - [ ] Tuần 5: activity log, Testcontainers, CI, deploy, README + sơ đồ + demo GIF
 
