@@ -83,7 +83,7 @@ public abstract class ApiTest(ApiFixture fixture)
     protected async Task<BoardDetailsDto> GetBoardAsync(AuthResult user, Guid boardId) =>
         await ReadAsync<BoardDetailsDto>(await SendAsync(HttpMethod.Get, $"/boards/{boardId}", user), HttpStatusCode.OK);
 
-    // Chưa có API mời thành viên nên thêm thẳng vào DB.
+    // Thêm thẳng vào DB vì API không cho cấp role owner, mà một số test cần thử cả role đó.
     protected Task<int> AddMemberAsync(Guid boardId, AuthResult user, BoardRole role) => WithDbAsync(db =>
     {
         db.BoardMembers.Add(new BoardMember(boardId, user.User.Id, role, DateTimeOffset.UtcNow));

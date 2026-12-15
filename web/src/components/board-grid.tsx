@@ -1,11 +1,6 @@
 import Link from "next/link";
-import type { Board, BoardRole } from "@/types/board";
-
-const ROLE_LABELS: Record<BoardRole, string> = {
-  owner: "Chủ board",
-  editor: "Được sửa",
-  viewer: "Chỉ xem",
-};
+import { ROLE_LABELS } from "@/lib/role-labels";
+import type { Board } from "@/types/board";
 
 export function BoardGrid({ boards }: { boards: Board[] }) {
   if (boards.length === 0) {

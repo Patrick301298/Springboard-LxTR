@@ -73,6 +73,20 @@ Content-Type: application/json
 
 ###
 
+GET {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/members
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+# Email phải thuộc một tài khoản đã đăng ký.
+POST {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/members
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "email": "ban@example.com", "role": "editor" }
+
+###
+
 # @name list
 POST {{Kanban.Api_HostAddress}}/boards/{{board.response.body.$.id}}/lists
 Authorization: Bearer {{login.response.body.$.accessToken}}

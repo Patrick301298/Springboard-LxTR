@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { CardForm } from "@/components/card-form";
+import { Modal } from "@/components/modal";
 import type { Card } from "@/types/board";
 
 interface CardDialogProps {
@@ -12,18 +12,8 @@ interface CardDialogProps {
 }
 
 export function CardDialog({ boardId, card, canEdit, onClose }: CardDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  // showModal() thay vì thuộc tính open: trình duyệt lo giữ focus bên trong, phím Esc và lớp nền.
-  useEffect(() => dialogRef.current?.showModal(), []);
-
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      aria-label={card.title}
-      className="m-auto w-full max-w-lg rounded-lg bg-background p-6 text-foreground shadow-xl backdrop:bg-black/50"
-    >
+    <Modal label={card.title} onClose={onClose}>
       {canEdit ? (
         <CardForm boardId={boardId} card={card} onClose={onClose} />
       ) : (
@@ -39,6 +29,6 @@ export function CardDialog({ boardId, card, canEdit, onClose }: CardDialogProps)
           </button>
         </div>
       )}
-    </dialog>
+    </Modal>
   );
 }
