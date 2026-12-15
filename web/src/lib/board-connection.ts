@@ -1,10 +1,11 @@
 import { ApiError, requestApi } from "@/lib/api-client";
 import type { OpenConnection } from "@/lib/keep-connected";
-import type { BoardChangedMessage, RealtimeTicket } from "@/types/realtime";
+import type { BoardChangedMessage, BoardViewer, PresenceChangedMessage, RealtimeTicket } from "@/types/realtime";
 
 interface BoardConnectionOptions {
   boardId: string;
   onChanged: (message: BoardChangedMessage) => void;
+  onViewers: (viewers: BoardViewer[]) => void;
   signal: AbortSignal;
 }
 
@@ -16,6 +17,7 @@ interface BoardConnectionOptions {
 export async function openBoardConnection({
   boardId,
   onChanged,
+  onViewers,
   signal,
 }: BoardConnectionOptions): Promise<OpenConnection | null> {
   // Chỉ tải thư viện khi mở board, và không chạy nó trên server.
@@ -43,6 +45,15 @@ export async function openBoardConnection({
     .build();
 
   connection.on("BoardChanged", onChanged);
+
+  // Đếm lại theo từng kết nối, vì server khởi động lại thì revision cũng về 0.
+  let revision = 0;
+  connection.on("PresenceChanged", (message: PresenceChangedMessage) => {
+    if (signal.aborted || message.revision <= revision) return;
+    revision = message.revision;
+    onViewers(message.viewers);
+  });
+
   const closed = new Promise<void>((resolve) => connection.onclose(() => resolve()));
   const stop = () => void connection.stop();
   signal.addEventListener("abort", stop, { once: true });

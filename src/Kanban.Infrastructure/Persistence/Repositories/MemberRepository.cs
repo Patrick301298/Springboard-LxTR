@@ -1,5 +1,6 @@
 using Kanban.Application.Common.Interfaces;
 using Kanban.Application.Members;
+using Kanban.Application.Realtime;
 using Kanban.Domain.Boards;
 using Kanban.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,13 @@ internal sealed class MemberRepository(KanbanDbContext db) : IMemberRepository
             orderby member.Role == BoardRole.Owner descending, member.JoinedAt, member.UserId
             select new MemberDto(user.Id, user.Email, user.DisplayName, member.Role))
         .ToListAsync(cancellationToken);
+
+    public Task<BoardViewer?> FindViewerAsync(Guid boardId, Guid userId, CancellationToken cancellationToken) => (
+            from member in db.BoardMembers
+            join user in db.Users on member.UserId equals user.Id
+            where member.BoardId == boardId && member.UserId == userId
+            select new BoardViewer(user.Id, user.DisplayName))
+        .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<bool> TryAddAsync(BoardMember member, CancellationToken cancellationToken)
     {

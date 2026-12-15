@@ -86,6 +86,53 @@ public sealed class RealtimeTests(ApiFixture fixture) : ApiTest(fixture)
     }
 
     [Fact]
+    public async Task Viewers_see_who_comes_and_goes()
+    {
+        var (owner, boardId) = await CreateOwnedBoardAsync();
+        var editor = await RegisterAndLoginAsync();
+        await AddMemberAsync(boardId, editor, BoardRole.Editor);
+
+        await using var watcher = await WatchAsync(owner, boardId);
+        await watcher.ExpectViewersAsync(owner);
+
+        var firstTab = await WatchAsync(editor, boardId);
+        // Người mới vào cũng nhận được danh sách đầy đủ, không chỉ người đang ở sẵn.
+        await firstTab.ExpectViewersAsync(owner, editor);
+        await watcher.ExpectViewersAsync(owner, editor);
+
+        var secondTab = await WatchAsync(editor, boardId);
+        await watcher.ExpectViewersAsync(owner, editor);
+        await firstTab.DisposeAsync();
+        // Vẫn còn tab kia.
+        await watcher.ExpectViewersAsync(owner, editor);
+        await secondTab.DisposeAsync();
+        await watcher.ExpectViewersAsync(owner);
+    }
+
+    [Fact]
+    public async Task Removed_member_is_told_once_then_hears_nothing()
+    {
+        var (owner, boardId) = await CreateOwnedBoardAsync();
+        var editor = await RegisterAndLoginAsync();
+        await AddMemberAsync(boardId, editor, BoardRole.Editor);
+        await using var ownerWatcher = await WatchAsync(owner, boardId);
+        await using var editorWatcher = await WatchAsync(editor, boardId);
+        await ownerWatcher.ExpectViewersAsync(owner);
+        await ownerWatcher.ExpectViewersAsync(owner, editor);
+
+        var response = await SendAsync(HttpMethod.Delete, $"/boards/{boardId}/members/{editor.User.Id}", owner);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        Assert.Equal(boardId, (await editorWatcher.NextAsync()).BoardId);
+        await ownerWatcher.ExpectViewersAsync(owner);
+
+        await RenameBoardAsync(owner, boardId, "Tên mới", Guid.NewGuid().ToString());
+        // Câu trả lời này tới sau mọi sự kiện đã gửi trước nó, nên không cần chờ theo thời gian.
+        Assert.False(await editorWatcher.JoinAsync(boardId));
+        Assert.False(editorWatcher.HasMessage);
+    }
+
+    [Fact]
     public async Task Hub_accepts_only_tickets()
     {
         var user = await RegisterAndLoginAsync();
@@ -175,7 +222,7 @@ public sealed class RealtimeTests(ApiFixture fixture) : ApiTest(fixture)
     {
         var connection = await ConnectAsync(await GetTicketAsync(user));
         var watcher = new Watcher(connection);
-        Assert.True(await connection.InvokeAsync<bool>("JoinBoard", boardId, Ct));
+        Assert.True(await watcher.JoinAsync(boardId));
         return watcher;
     }
 
@@ -183,12 +230,26 @@ public sealed class RealtimeTests(ApiFixture fixture) : ApiTest(fixture)
     {
         private readonly HubConnection _connection;
         private readonly Channel<BoardChangedMessage> _messages = Channel.CreateUnbounded<BoardChangedMessage>();
+        private readonly Channel<PresenceChangedMessage> _presence = Channel.CreateUnbounded<PresenceChangedMessage>();
 
         public Watcher(HubConnection connection)
         {
             _connection = connection;
             connection.On<BoardChangedMessage>(
                 nameof(IBoardClient.BoardChanged), message => _messages.Writer.TryWrite(message));
+            connection.On<PresenceChangedMessage>(
+                nameof(IBoardClient.PresenceChanged), message => _presence.Writer.TryWrite(message));
+        }
+
+        public bool HasMessage => _messages.Reader.TryPeek(out _);
+
+        public Task<bool> JoinAsync(Guid boardId) => _connection.InvokeAsync<bool>("JoinBoard", boardId, Ct);
+
+        /// <summary>Tin presence kế tiếp phải có đúng những người này.</summary>
+        public async Task ExpectViewersAsync(params AuthResult[] expected)
+        {
+            var message = await _presence.Reader.ReadAsync(Ct).AsTask().WaitAsync(TimeSpan.FromSeconds(10), Ct);
+            Assert.Equal(expected.Select(x => x.User.Id).Order(), message.Viewers.Select(x => x.UserId).Order());
         }
 
         public Task<BoardChangedMessage> NextAsync() =>

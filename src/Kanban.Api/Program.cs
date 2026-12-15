@@ -20,6 +20,7 @@ builder.Services.AddControllers()
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(enumConverter));
 
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<BoardPresence>();
 builder.Services.AddSingleton<IBoardNotifier, SignalRBoardNotifier>();
 
 builder.Services.AddProblemDetails();

@@ -6,15 +6,20 @@ import { coalesce } from "@/lib/coalesce";
 import { keepConnected } from "@/lib/keep-connected";
 import { membersQuery } from "@/lib/members-query";
 import { isOwnMutation } from "@/lib/mutation-id";
+import type { BoardViewer } from "@/types/realtime";
 
-/**
- * Tải lại board mỗi khi người khác thay đổi nó.
- *
- * @returns `true` khi đang mất kết nối, tức là board có thể đã cũ.
- */
-export function useBoardRealtime(boardId: string): boolean {
+interface BoardRealtime {
+  /** Đang mất kết nối, tức là board có thể đã cũ. */
+  offline: boolean;
+  /** Những người đang mở board, gồm cả mình. Rỗng khi chưa kết nối. */
+  viewers: BoardViewer[];
+}
+
+/** Tải lại board mỗi khi người khác thay đổi nó, và cho biết ai đang cùng xem. */
+export function useBoardRealtime(boardId: string): BoardRealtime {
   const queryClient = useQueryClient();
   const [offline, setOffline] = useState(false);
+  const [viewers, setViewers] = useState<BoardViewer[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -29,11 +34,16 @@ export function useBoardRealtime(boardId: string): boolean {
 
     void keepConnected({
       signal,
-      onStatus: (online) => setOffline(!online),
+      onStatus: (online) => {
+        setOffline(!online);
+        // Mất kết nối thì không còn biết ai đang xem.
+        if (!online) setViewers([]);
+      },
       async connect() {
         const connection = await openBoardConnection({
           boardId,
           signal,
+          onViewers: setViewers,
           onChanged: ({ clientMutationId }) => {
             // Mutation của chính tab này tự cập nhật cache. Tải lại thêm lần nữa vừa thừa vừa có thể
             // làm card đang chờ lưu bị giật.
@@ -50,5 +60,5 @@ export function useBoardRealtime(boardId: string): boolean {
     return () => controller.abort();
   }, [boardId, queryClient]);
 
-  return offline;
+  return { offline, viewers };
 }

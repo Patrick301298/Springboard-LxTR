@@ -15,7 +15,7 @@ import { boardQuery } from "@/lib/board-query";
 export function BoardView({ boardId }: { boardId: string }) {
   // Trang đã nạp sẵn dữ liệu vào cache, nên lần render đầu (kể cả trên server) đã có board.
   const { data: board, error } = useQuery(boardQuery(boardId));
-  const offline = useBoardRealtime(boardId);
+  const { offline, viewers } = useBoardRealtime(boardId);
 
   // Board vừa bị xóa, hoặc mình vừa bị gỡ khỏi board: cache vẫn còn dữ liệu cũ nhưng không được hiện nữa.
   if (error instanceof ApiError && error.status === 404) return <BoardNotFound />;
@@ -26,7 +26,7 @@ export function BoardView({ boardId }: { boardId: string }) {
 
   return (
     <div style={boardColorStyle(boardId)} className="board-ground flex flex-1 flex-col p-4 sm:p-6">
-      <BoardHeader board={board} />
+      <BoardHeader board={board} viewers={viewers} />
       <BoardError error={error} />
       {board.lists.length === 0 && !canEdit && <p>Board này chưa có list nào.</p>}
       <BoardCanvas boardId={boardId} lists={board.lists} labels={board.labels} canEdit={canEdit} />
