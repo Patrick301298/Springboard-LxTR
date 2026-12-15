@@ -5,7 +5,7 @@ import type { BoardList } from "@/types/board";
 
 /**
  * State của một lần kéo. Chỉ nhớ card đang đứng tạm ở đâu, còn danh sách để hiển thị thì tính ra từ
- * `lists`, nên cache của TanStack Query vẫn là nguồn dữ liệu duy nhất.
+ * `lists`, nên không có bản sao nào của board phải giữ đồng bộ.
  */
 export function useCardDrag(lists: BoardList[], onMove: (move: CardMove) => void) {
   const [cardId, setCardId] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export function useCardDrag(lists: BoardList[], onMove: (move: CardMove) => void
       const place = over && dropPlace(active, over);
       if (!place) return;
 
-      // So với board thật chứ không phải bản đang hiển thị, vì card có thể đã được chuyển tạm.
+      // So với board trước khi kéo chứ không phải bản đang hiển thị, vì card có thể đã được chuyển tạm.
       const origin = findCardPlace(lists, String(active.id));
       if (place.listId === origin?.listId && place.previousCardId === origin.previousCardId) return;
       onMove({ cardId: String(active.id), ...place });

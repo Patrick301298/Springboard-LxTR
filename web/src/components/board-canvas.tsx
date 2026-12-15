@@ -15,8 +15,8 @@ import { AddList } from "@/components/add-list";
 import { CardFace } from "@/components/card-face";
 import { ErrorText } from "@/components/error-text";
 import { ListColumn } from "@/components/list-column";
-import { useMoveCard } from "@/hooks/use-board-mutation";
 import { useCardDrag } from "@/hooks/use-card-drag";
+import { useMoveCard } from "@/hooks/use-move-card";
 import { cardCollision } from "@/lib/card-collision";
 import { dragAnnouncements, dragInstructions } from "@/lib/drag-announcements";
 import type { BoardList } from "@/types/board";
@@ -27,9 +27,9 @@ interface BoardCanvasProps {
   canEdit: boolean;
 }
 
-export function BoardCanvas({ boardId, lists, canEdit }: BoardCanvasProps) {
-  const move = useMoveCard(boardId);
-  const { shownLists, activeCard, ...handlers } = useCardDrag(lists, move.mutate);
+export function BoardCanvas({ boardId, lists: serverLists, canEdit }: BoardCanvasProps) {
+  const { lists, move, error } = useMoveCard(boardId, serverLists);
+  const { shownLists, activeCard, ...handlers } = useCardDrag(lists, move);
 
   const sensors = useSensors(
     // Phải rê 5px mới tính là kéo, để bấm vào card vẫn mở được chi tiết.
@@ -49,7 +49,7 @@ export function BoardCanvas({ boardId, lists, canEdit }: BoardCanvasProps) {
 
   return (
     <>
-      <ErrorText error={move.error} />
+      <ErrorText error={error} />
       {/* id cố định: nếu để dnd-kit tự sinh thì server và trình duyệt ra hai id khác nhau. */}
       <DndContext
         id="board"
