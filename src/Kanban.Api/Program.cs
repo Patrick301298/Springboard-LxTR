@@ -31,8 +31,12 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
 }
-
-app.UseHttpsRedirection();
+else
+{
+    // Không bật khi dev: Next.js gọi API qua http, nếu bị chuyển sang https thì Node từ chối
+    // chứng chỉ dev tự ký.
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
