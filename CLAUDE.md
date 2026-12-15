@@ -28,7 +28,7 @@ Quy tắc phụ thuộc: Domain ← Application ← Infrastructure/Api. Domain k
 - Chạy DB: `docker compose up -d`
 - Backend: `dotnet watch run --project src/Kanban.Api`
 - Frontend: `cd web && npm run dev`
-- Test: `dotnet test`
+- Test: `dotnet test -c Release` (cần Docker đang chạy; dùng Release để không đụng file với `dotnet watch`)
 - Thêm migration: `dotnet ef migrations add <Ten> -p src/Kanban.Infrastructure -s src/Kanban.Api`
 - Áp dụng migration: `dotnet ef database update -p src/Kanban.Infrastructure -s src/Kanban.Api`
 
