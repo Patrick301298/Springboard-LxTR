@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Kanban.Application.Lists.RenameList;
 
-public sealed record RenameListCommand(Guid BoardId, Guid ListId, string Name) : IRequest, IBoardRequest
+public sealed record RenameListCommand(Guid BoardId, Guid ListId, string Name) : IRequest, IBoardCommand
 {
     public BoardRole RequiredRole => BoardRole.Editor;
 }

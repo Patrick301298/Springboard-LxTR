@@ -1,4 +1,5 @@
 import type { ProblemDetails } from "@/types/problem-details";
+import { MUTATION_ID_HEADER, newMutationId } from "./mutation-id";
 
 /** Lỗi có thể hiện cho người dùng. `status` là 0 khi không kết nối được. */
 export class ApiError extends Error {
@@ -21,11 +22,16 @@ export async function requestApi<T>(
   url: string,
   body?: unknown,
 ): Promise<T> {
+  const headers = new Headers();
+  if (body !== undefined) headers.set("Content-Type", "application/json");
+  const mutationId = method === "GET" ? undefined : newMutationId();
+  if (mutationId) headers.set(MUTATION_ID_HEADER, mutationId);
+
   let response: Response;
   try {
     response = await fetch(url, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {

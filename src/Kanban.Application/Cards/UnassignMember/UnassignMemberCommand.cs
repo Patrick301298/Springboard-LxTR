@@ -5,7 +5,7 @@ using MediatR;
 namespace Kanban.Application.Cards.UnassignMember;
 
 /// <summary>Bỏ giao card. Người đó vốn không được giao thì không đổi gì.</summary>
-public sealed record UnassignMemberCommand(Guid BoardId, Guid CardId, Guid UserId) : IRequest, IBoardRequest
+public sealed record UnassignMemberCommand(Guid BoardId, Guid CardId, Guid UserId) : IRequest, IBoardCommand
 {
     public BoardRole RequiredRole => BoardRole.Editor;
 }

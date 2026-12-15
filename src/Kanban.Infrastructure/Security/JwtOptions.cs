@@ -14,6 +14,12 @@ public sealed class JwtOptions
     [Required]
     public string Audience { get; init; } = "";
 
+    /// <summary>
+    /// Audience riêng của ticket realtime. Nhờ khác audience, ticket không gọi được API và access token
+    /// không mở được kết nối realtime, dù ký cùng một khóa.
+    /// </summary>
+    public string RealtimeAudience => $"{Audience}-realtime";
+
     /// <summary>Khóa ký HS256, là secret: đặt bằng user-secrets hoặc biến môi trường.</summary>
     [Required, MinLength(32)]
     public string Key { get; init; } = "";

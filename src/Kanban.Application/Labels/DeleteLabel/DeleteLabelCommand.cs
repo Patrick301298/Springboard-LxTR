@@ -5,7 +5,7 @@ using MediatR;
 namespace Kanban.Application.Labels.DeleteLabel;
 
 /// <summary>Xóa label khỏi board, đồng thời gỡ nó khỏi mọi card.</summary>
-public sealed record DeleteLabelCommand(Guid BoardId, Guid LabelId) : IRequest, IBoardRequest
+public sealed record DeleteLabelCommand(Guid BoardId, Guid LabelId) : IRequest, IBoardCommand
 {
     public BoardRole RequiredRole => BoardRole.Editor;
 }

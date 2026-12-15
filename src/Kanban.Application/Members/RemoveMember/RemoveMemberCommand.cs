@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Kanban.Application.Members.RemoveMember;
 
-public sealed record RemoveMemberCommand(Guid BoardId, Guid UserId) : IRequest, IBoardRequest
+public sealed record RemoveMemberCommand(Guid BoardId, Guid UserId) : IRequest, IBoardCommand
 {
     public BoardRole RequiredRole => BoardRole.Owner;
 }

@@ -36,6 +36,7 @@ public static class DependencyInjection
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddSingleton<IAccessTokenGenerator, AccessTokenGenerator>();
+        services.AddSingleton<IRealtimeTicketGenerator, AccessTokenGenerator>();
 
         return services;
     }

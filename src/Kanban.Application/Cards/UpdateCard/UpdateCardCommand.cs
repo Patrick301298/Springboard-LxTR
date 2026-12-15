@@ -8,7 +8,7 @@ namespace Kanban.Application.Cards.UpdateCard;
 /// <param name="Version">Version của card lúc người dùng bắt đầu sửa.</param>
 public sealed record UpdateCardCommand(
     Guid BoardId, Guid CardId, string Title, string? Description, DateOnly? DueDate, int Version)
-    : IRequest, IBoardRequest
+    : IRequest, IBoardCommand
 {
     public BoardRole RequiredRole => BoardRole.Editor;
 }

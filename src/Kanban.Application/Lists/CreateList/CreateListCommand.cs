@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Kanban.Application.Lists.CreateList;
 
-public sealed record CreateListCommand(Guid BoardId, string Name) : IRequest<ListDto>, IBoardRequest
+public sealed record CreateListCommand(Guid BoardId, string Name) : IRequest<ListDto>, IBoardCommand
 {
     public BoardRole RequiredRole => BoardRole.Editor;
 }

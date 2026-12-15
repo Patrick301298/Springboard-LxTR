@@ -2,7 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Kanban.Api.Auth;
 using Kanban.Api.Middleware;
+using Kanban.Api.Realtime;
 using Kanban.Application;
+using Kanban.Application.Common.Interfaces;
 using Kanban.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +18,9 @@ var enumConverter = new JsonStringEnumConverter(JsonNamingPolicy.CamelCase);
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(enumConverter));
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(enumConverter));
+
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IBoardNotifier, SignalRBoardNotifier>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -42,5 +47,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<BoardHub>(BoardHub.Path);
 
 app.Run();

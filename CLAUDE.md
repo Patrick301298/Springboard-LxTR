@@ -15,8 +15,8 @@ Kanban/
 ├─ src/
 │  ├─ Kanban.Domain/          # Entity, value object, domain event. Không phụ thuộc gì
 │  ├─ Kanban.Application/     # Use case (command/query/handler), interface, DTO, validator
-│  ├─ Kanban.Infrastructure/  # EF Core DbContext, migration, repository, JWT, SignalR impl
-│  └─ Kanban.Api/             # Controller, SignalR Hub, middleware, DI, Program.cs
+│  ├─ Kanban.Infrastructure/  # EF Core DbContext, migration, repository, JWT
+│  └─ Kanban.Api/             # Controller, SignalR Hub + notifier, middleware, DI, Program.cs
 ├─ tests/                     # Unit + integration test
 ├─ web/                       # Next.js app
 ├─ docker-compose.yml
@@ -42,7 +42,7 @@ Quy tắc phụ thuộc: Domain ← Application ← Infrastructure/Api. Domain k
 ## Quyết định kỹ thuật cốt lõi (không tự ý đổi)
 1. **Thứ tự card/list:** fractional indexing (kiểu LexoRank). Chèn giữa hai phần tử chỉ update 1 dòng. Nếu khoảng cách cạn thì rebalance cả list trong một transaction.
 2. **Optimistic UI:** client cập nhật ngay khi thả, gọi API ở nền, lỗi thì rollback. Mỗi mutation gửi kèm `clientMutationId`.
-3. **Realtime:** SignalR, mỗi board là một group (`board:{id}`). Server phát sự kiện kèm `clientMutationId` để client của chính người thao tác bỏ qua, tránh giật.
+3. **Realtime:** SignalR, mỗi board là một group (`board:{id}`). Server phát sự kiện kèm `clientMutationId` để client của chính người thao tác bỏ qua, tránh giật. Sự kiện chỉ báo "board đã đổi", client tải lại qua API. Command làm đổi board phải implement `IBoardCommand` thì mới được báo. Trình duyệt nối thẳng WebSocket tới API bằng ticket 60 giây lấy qua BFF, không dùng access token.
 4. **Xung đột:** cột `version` (hoặc `xmin`) trên `cards`. Update lệch version trả `409 Conflict`, client tải lại card.
 5. **Phân quyền:** kiểm tra theo `board_members` ở tầng Application, không chỉ ở controller. Command/query trên một board phải implement `IBoardRequest`. Người ngoài board nhận 404 (không lộ board tồn tại), thành viên thiếu role nhận 403.
 6. **Auth:** access token ngắn hạn + refresh token xoay vòng, lưu hash refresh token trong DB. Frontend không để token trong `localStorage`, ưu tiên cookie httpOnly qua BFF/route handler của Next.js.
@@ -74,7 +74,7 @@ Chưa làm: checklist, file đính kèm, comment rich text, email notification.
 - [x] Tuần 1: khung solution, Docker Postgres, auth JWT, CRUD board/list/card (position đã là chuỗi, tạm chỉ thêm vào cuối), integration test với Testcontainers
 - [x] Tuần 2: Next.js login, danh sách board, trang board hiển thị list/card, mời thành viên
 - [x] Tuần 3: kéo thả dnd-kit, fractional indexing, optimistic UI + rollback. Sau đó: assignee, due date, label
-- [ ] Tuần 4: SignalR, `clientMutationId`, version/409, presence
+- [ ] Tuần 4: SignalR, `clientMutationId`, version/409 (xong); presence, đưa người bị gỡ ra khỏi group (chưa)
 - [ ] Tuần 5: activity log, Testcontainers, CI, deploy, README + sơ đồ + demo GIF
 
 ## Cách làm việc với tôi (quan trọng)

@@ -5,7 +5,7 @@ using MediatR;
 namespace Kanban.Application.Labels.UpdateLabel;
 
 public sealed record UpdateLabelCommand(Guid BoardId, Guid LabelId, string Name, LabelColor Color)
-    : IRequest, IBoardRequest
+    : IRequest, IBoardCommand
 {
     public BoardRole RequiredRole => BoardRole.Editor;
 }

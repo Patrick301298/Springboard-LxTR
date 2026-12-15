@@ -4,7 +4,7 @@ using MediatR;
 
 namespace Kanban.Application.Members.ChangeMemberRole;
 
-public sealed record ChangeMemberRoleCommand(Guid BoardId, Guid UserId, BoardRole Role) : IRequest, IBoardRequest
+public sealed record ChangeMemberRoleCommand(Guid BoardId, Guid UserId, BoardRole Role) : IRequest, IBoardCommand
 {
     public BoardRole RequiredRole => BoardRole.Owner;
 }

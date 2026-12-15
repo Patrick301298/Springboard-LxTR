@@ -1,13 +1,8 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { requestApi } from "@/lib/api-client";
 import { boardQuery } from "@/lib/board-query";
+import { membersQuery } from "@/lib/members-query";
 import type { AssignableRole, Member } from "@/types/member";
-
-const membersQuery = (boardId: string) =>
-  queryOptions({
-    queryKey: ["members", boardId],
-    queryFn: () => requestApi<Member[]>("GET", `/api/boards/${boardId}/members`),
-  });
 
 export const useMembers = (boardId: string) => useQuery(membersQuery(boardId));
 

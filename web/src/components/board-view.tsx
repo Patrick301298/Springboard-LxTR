@@ -5,7 +5,9 @@ import { BoardCanvas } from "@/components/board-canvas";
 import { BoardError } from "@/components/board-error";
 import { BoardHeader } from "@/components/board-header";
 import { BoardNotFound } from "@/components/board-not-found";
+import { ConnectionStatus } from "@/components/connection-status";
 import { ErrorText } from "@/components/error-text";
+import { useBoardRealtime } from "@/hooks/use-board-realtime";
 import { ApiError } from "@/lib/api-client";
 import { boardColorStyle } from "@/lib/board-color";
 import { boardQuery } from "@/lib/board-query";
@@ -13,6 +15,7 @@ import { boardQuery } from "@/lib/board-query";
 export function BoardView({ boardId }: { boardId: string }) {
   // Trang đã nạp sẵn dữ liệu vào cache, nên lần render đầu (kể cả trên server) đã có board.
   const { data: board, error } = useQuery(boardQuery(boardId));
+  const offline = useBoardRealtime(boardId);
 
   // Board vừa bị xóa, hoặc mình vừa bị gỡ khỏi board: cache vẫn còn dữ liệu cũ nhưng không được hiện nữa.
   if (error instanceof ApiError && error.status === 404) return <BoardNotFound />;
@@ -27,6 +30,7 @@ export function BoardView({ boardId }: { boardId: string }) {
       <BoardError error={error} />
       {board.lists.length === 0 && !canEdit && <p>Board này chưa có list nào.</p>}
       <BoardCanvas boardId={boardId} lists={board.lists} labels={board.labels} canEdit={canEdit} />
+      <ConnectionStatus offline={offline} />
     </div>
   );
 }

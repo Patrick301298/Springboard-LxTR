@@ -18,6 +18,7 @@ public static class DependencyInjection
             // Thứ tự quan trọng: kiểm tra quyền trước, để người ngoài không nhận được lỗi validation.
             config.AddOpenBehavior(typeof(BoardAuthorizationBehavior<,>));
             config.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            config.AddOpenBehavior(typeof(BoardChangedBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly);
 

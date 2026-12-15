@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { callApi, type ApiMethod } from "./api";
 import { forward, isJson, problem, withApiErrors } from "./bff";
+import { MUTATION_ID_HEADER } from "./mutation-id";
 import { ACCESS_COOKIE } from "./session-cookies";
 
 /** Mọi đoạn path của API đều là chữ, số, GUID hoặc mã mời. Nhờ vậy ".." không thoát ra ngoài được. */
@@ -27,6 +28,7 @@ export async function forwardAsUser(request: Request, method: ApiMethod, segment
       await callApi(`/${segments.join("/")}`, {
         method,
         accessToken,
+        mutationId: request.headers.get(MUTATION_ID_HEADER),
         body: hasBody ? await request.text() : undefined,
       }),
     ),
