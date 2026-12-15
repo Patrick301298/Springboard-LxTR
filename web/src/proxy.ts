@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { refreshSession } from "@/lib/refresh-session";
+import { withReturnTo } from "@/lib/return-to";
 import { ACCESS_COOKIE, REFRESH_COOKIE, toSessionCookies } from "@/lib/session-cookies";
 
 const PUBLIC_PATHS = ["/login", "/register"];
@@ -16,7 +17,7 @@ export async function proxy(request: NextRequest) {
   const needsLogin = !hasSession && !PUBLIC_PATHS.includes(pathname) && !pathname.startsWith("/api/");
 
   const response = needsLogin
-    ? NextResponse.redirect(new URL("/login", request.url))
+    ? NextResponse.redirect(new URL(withReturnTo("/login", pathname), request.url))
     : // Chuyển tiếp header đã sửa, để trang phía sau thấy token mới ngay trong request này.
       NextResponse.next({ request: { headers: request.headers } });
 

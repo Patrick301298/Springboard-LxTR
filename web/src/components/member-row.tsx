@@ -57,7 +57,8 @@ export function MemberRow({ boardId, member, canManage }: MemberRowProps) {
           confirmLabel="Xóa thành viên"
           onClose={() => setConfirming(false)}
         >
-          Người này không mở được board nữa và bị gỡ khỏi mọi card được giao. Bạn có thể mời lại sau.
+          Người này không mở được board nữa và bị gỡ khỏi mọi card được giao. Nếu link mời
+          còn bật, họ vẫn vào lại được bằng link đó.
         </ConfirmDelete>
       )}
     </li>

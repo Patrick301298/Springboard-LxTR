@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { ErrorText } from "@/components/error-text";
 import { FormField } from "@/components/form-field";
 import { ApiError, requestApi } from "@/lib/api-client";
+import { returnPath } from "@/lib/return-to";
 import type { User } from "@/types/auth";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
@@ -27,8 +28,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     }
 
     // Tải lại hẳn trang thay vì router.push, để không dùng lại dữ liệu của phiên trước trong cache.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/boards");
+    window.location.assign(returnPath(new URLSearchParams(window.location.search).get("next")));
   }
 
   return (

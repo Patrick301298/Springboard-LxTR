@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
+import { AuthSwitchLink } from "@/components/auth-switch-link";
 
 export const metadata: Metadata = { title: "Đăng nhập" };
 
@@ -12,9 +12,7 @@ export default function LoginPage() {
       <AuthForm mode="login" />
       <p className="mt-8 text-sm text-muted">
         Chưa có tài khoản?{" "}
-        <Link href="/register" className="font-semibold text-primary hover:underline">
-          Đăng ký
-        </Link>
+        <AuthSwitchLink href="/register">Đăng ký</AuthSwitchLink>
       </p>
     </>
   );

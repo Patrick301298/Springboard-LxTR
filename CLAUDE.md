@@ -34,7 +34,7 @@ Quy tắc phụ thuộc: Domain ← Application ← Infrastructure/Api. Domain k
 - Áp dụng migration: `dotnet ef database update -p src/Kanban.Infrastructure -s src/Kanban.Api`
 
 ## Mô hình dữ liệu (PostgreSQL, snake_case)
-`users`, `refresh_sessions(secret_hash)`, `boards`, `board_members(role: owner/editor/viewer)`, `lists(position)`, `cards(position, version)`, `card_assignees`, `labels`, `card_labels`, `activities(payload jsonb)`.
+`users`, `refresh_sessions(secret_hash)`, `boards`, `board_members(role: owner/editor/viewer)`, `board_invites(token, role, expires_at)`, `lists(position)`, `cards(position, version)`, `card_assignees`, `labels`, `card_labels`, `activities(payload jsonb)`.
 - Khóa chính dạng `uuid`, riêng `activities` dùng `bigserial`.
 - `position` của list và card là **chuỗi fractional index**, cột dùng collation `"C"`.
 - Index bắt buộc: `cards(list_id, position)`, `lists(board_id, position)`, `activities(board_id, id desc)`.
@@ -67,7 +67,7 @@ Quy tắc phụ thuộc: Domain ← Application ← Infrastructure/Api. Domain k
 - Không commit secret. Dùng `appsettings.Development.json` (đã gitignore) hoặc user-secrets và `.env.local`.
 
 ## Phạm vi MVP (không làm thêm khi chưa được yêu cầu)
-Có: đăng nhập, tạo board, mời thành viên, list/card, kéo thả, assignee, due date, label, realtime, activity log.
+Có: đăng nhập, tạo board, mời thành viên (email hoặc link), list/card, kéo thả, assignee, due date, label, realtime, activity log.
 Chưa làm: checklist, file đính kèm, comment rich text, email notification.
 
 ## Lộ trình (cập nhật trạng thái ở đây)

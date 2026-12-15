@@ -10,6 +10,7 @@ public sealed class KanbanDbContext(DbContextOptions<KanbanDbContext> options) :
     public DbSet<RefreshSession> RefreshSessions => Set<RefreshSession>();
     public DbSet<Board> Boards => Set<Board>();
     public DbSet<BoardMember> BoardMembers => Set<BoardMember>();
+    public DbSet<BoardInvite> BoardInvites => Set<BoardInvite>();
     public DbSet<BoardList> Lists => Set<BoardList>();
     public DbSet<Card> Cards => Set<Card>();
     public DbSet<CardAssignee> CardAssignees => Set<CardAssignee>();

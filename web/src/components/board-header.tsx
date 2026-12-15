@@ -9,18 +9,19 @@ import type { Board } from "@/types/board";
 
 export function BoardHeader({ board }: { board: Board }) {
   const [showMembers, setShowMembers] = useState(false);
+  const isOwner = board.role === "owner";
 
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <BoardTitle board={board} />
       <div className="flex shrink-0 items-start gap-2">
-        <Button variant="onBoard" size="sm" icon="users" onClick={() => setShowMembers(true)}>
-          Thành viên
+        <Button variant="onBoard" size="sm" icon={isOwner ? "share" : "users"} onClick={() => setShowMembers(true)}>
+          {isOwner ? "Chia sẻ" : "Thành viên"}
         </Button>
-        {board.role === "owner" && <DeleteBoardButton board={board} />}
+        {isOwner && <DeleteBoardButton board={board} />}
       </div>
       {showMembers && (
-        <MembersDialog boardId={board.id} canManage={board.role === "owner"} onClose={() => setShowMembers(false)} />
+        <MembersDialog boardId={board.id} canManage={isOwner} onClose={() => setShowMembers(false)} />
       )}
     </div>
   );

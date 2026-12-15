@@ -44,6 +44,38 @@ namespace Kanban.Infrastructure.Persistence.Migrations
                     b.ToTable("boards", (string)null);
                 });
 
+            modelBuilder.Entity("Kanban.Domain.Boards.BoardInvite", b =>
+                {
+                    b.Property<Guid>("BoardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("board_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("role");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token");
+
+                    b.HasKey("BoardId")
+                        .HasName("pk_board_invites");
+
+                    b.HasIndex("Token")
+                        .IsUnique()
+                        .HasDatabaseName("ix_board_invites_token");
+
+                    b.ToTable("board_invites", (string)null);
+                });
+
             modelBuilder.Entity("Kanban.Domain.Boards.BoardList", b =>
                 {
                     b.Property<Guid>("Id")
@@ -292,6 +324,16 @@ namespace Kanban.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_users_email");
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("Kanban.Domain.Boards.BoardInvite", b =>
+                {
+                    b.HasOne("Kanban.Domain.Boards.Board", null)
+                        .WithOne()
+                        .HasForeignKey("Kanban.Domain.Boards.BoardInvite", "BoardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_board_invites_boards_board_id");
                 });
 
             modelBuilder.Entity("Kanban.Domain.Boards.BoardList", b =>
