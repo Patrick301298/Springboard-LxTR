@@ -1,0 +1,14 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+TestResults/
+
+# IDE
+.vs/
+.vscode/
+*.user
+
+# Secret / cấu hình local
+.env
+.env.local
+appsettings.Development.json

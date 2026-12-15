@@ -1,0 +1,25 @@
+name: kanban
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Thiếu POSTGRES_USER, hãy copy .env.example thành .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD, hãy copy .env.example thành .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Thiếu POSTGRES_DB, hãy copy .env.example thành .env}
+    ports:
+      # Chỉ bind localhost để máy khác trong mạng không truy cập được DB dev
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ để Compose không thay biến, shell trong container mới đọc giá trị.
+      # -h 127.0.0.1: lúc init, Postgres tạm chỉ nghe Unix socket nên không bị báo healthy sớm
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
