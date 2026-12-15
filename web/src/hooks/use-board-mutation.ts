@@ -19,6 +19,9 @@ export function useBoardMutation<TVariables, TData>(boardId: string, mutationFn:
   });
 }
 
+export const useRenameBoard = (boardId: string) =>
+  useBoardMutation(boardId, (name: string) => requestApi<void>("PATCH", `/api/boards/${boardId}`, { name }));
+
 export const useCreateList = (boardId: string) =>
   useBoardMutation(boardId, (name: string) => requestApi<BoardList>("POST", `/api/boards/${boardId}/lists`, { name }));
 
