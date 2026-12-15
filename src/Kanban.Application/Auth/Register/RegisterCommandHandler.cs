@@ -23,6 +23,6 @@ public sealed class RegisterCommandHandler(
             throw new ConflictException("Email đã được sử dụng.");
         }
 
-        return new UserDto(user.Id, user.Email, user.DisplayName);
+        return UserDto.From(user);
     }
 }

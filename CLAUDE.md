@@ -33,7 +33,7 @@ Quy tắc phụ thuộc: Domain ← Application ← Infrastructure/Api. Domain k
 - Áp dụng migration: `dotnet ef database update -p src/Kanban.Infrastructure -s src/Kanban.Api`
 
 ## Mô hình dữ liệu (PostgreSQL, snake_case)
-`users`, `boards`, `board_members(role: owner/editor/viewer)`, `lists(position)`, `cards(position, version)`, `card_assignees`, `labels`, `card_labels`, `activities(payload jsonb)`.
+`users`, `refresh_sessions(secret_hash)`, `boards`, `board_members(role: owner/editor/viewer)`, `lists(position)`, `cards(position, version)`, `card_assignees`, `labels`, `card_labels`, `activities(payload jsonb)`.
 - Khóa chính dạng `uuid`, riêng `activities` dùng `bigserial`.
 - `position` của list và card là **chuỗi fractional index**, cột dùng collation `"C"`.
 - Index bắt buộc: `cards(list_id, position)`, `lists(board_id, position)`, `activities(board_id, id desc)`.

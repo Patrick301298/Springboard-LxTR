@@ -15,3 +15,33 @@ Content-Type: application/json
 }
 
 ###
+
+# @name login
+POST {{Kanban.Api_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "password": "Passw0rd!"
+}
+
+###
+
+GET {{Kanban.Api_HostAddress}}/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+POST {{Kanban.Api_HostAddress}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{login.response.body.$.refreshToken}}" }
+
+###
+
+POST {{Kanban.Api_HostAddress}}/auth/logout
+Content-Type: application/json
+
+{ "refreshToken": "{{login.response.body.$.refreshToken}}" }
+
+###

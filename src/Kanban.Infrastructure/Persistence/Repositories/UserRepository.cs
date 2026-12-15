@@ -29,4 +29,10 @@ internal sealed class UserRepository(KanbanDbContext db) : IUserRepository
             return false;
         }
     }
+
+    public Task<User?> FindByEmailAsync(string normalizedEmail, CancellationToken cancellationToken) =>
+        db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Email == normalizedEmail, cancellationToken);
+
+    public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Users.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 }
