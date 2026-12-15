@@ -2,8 +2,10 @@ import "server-only";
 
 const TIMEOUT_MS = 10_000;
 
+export type ApiMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
 interface ApiRequest {
-  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  method?: ApiMethod;
   /** Chuỗi JSON. */
   body?: string;
   accessToken?: string;

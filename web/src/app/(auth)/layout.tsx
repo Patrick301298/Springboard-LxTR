@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { getCurrentUser } from "@/lib/current-user";
+import { getCurrentUser } from "@/lib/session";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (

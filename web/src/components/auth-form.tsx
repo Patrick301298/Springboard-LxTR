@@ -2,9 +2,9 @@
 
 import { useState, type SubmitEvent } from "react";
 import { FormField } from "@/components/form-field";
+import { sendJson } from "@/lib/send-json";
+import type { User } from "@/types/auth";
 import type { ProblemDetails } from "@/types/problem-details";
-
-const CONNECTION_ERROR: ProblemDetails = { detail: "Không kết nối được, hãy thử lại." };
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [problem, setProblem] = useState<ProblemDetails | null>(null);
@@ -17,9 +17,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     setPending(true);
     setProblem(null);
 
-    const failure = await submit(mode, values);
-    if (failure) {
-      setProblem(failure);
+    const result = await sendJson<User>("POST", `/api/auth/${mode}`, values);
+    if (!result.ok) {
+      setProblem(result.problem);
       setPending(false);
       return;
     }
@@ -74,18 +74,4 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </button>
     </form>
   );
-}
-
-/** Trả về `null` nếu thành công. */
-async function submit(mode: "login" | "register", values: object): Promise<ProblemDetails | null> {
-  try {
-    const response = await fetch(`/api/auth/${mode}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
-    });
-    return response.ok ? null : await response.json();
-  } catch {
-    return CONNECTION_ERROR;
-  }
 }
