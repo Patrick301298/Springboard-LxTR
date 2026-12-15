@@ -1,6 +1,11 @@
+"use client";
+
+import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { AddCard } from "@/components/add-card";
 import { CardItem } from "@/components/card-item";
 import { ListHeader } from "@/components/list-header";
+import type { DropData } from "@/lib/card-collision";
 import type { BoardList } from "@/types/board";
 
 interface ListColumnProps {
@@ -10,19 +15,24 @@ interface ListColumnProps {
 }
 
 export function ListColumn({ boardId, list, canEdit }: ListColumnProps) {
+  const { setNodeRef } = useDroppable({ id: list.id, data: { type: "list" } satisfies DropData, disabled: !canEdit });
+
   return (
-    <section aria-label={list.name} className="flex w-72 shrink-0 flex-col gap-3 rounded-lg bg-current/5 p-3">
-      <ListHeader boardId={boardId} list={list} canEdit={canEdit} />
-      {list.cards.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {list.cards.map((card) => (
-            <li key={card.id}>
-              <CardItem boardId={boardId} card={card} canEdit={canEdit} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {canEdit && <AddCard boardId={boardId} listId={list.id} />}
-    </section>
+    // Vùng thả cao hết board, nên thả vào khoảng trống dưới một list ngắn vẫn được.
+    <div ref={setNodeRef} className="w-72 shrink-0">
+      <section aria-label={list.name} className="flex flex-col gap-3 rounded-lg bg-current/5 p-3">
+        <ListHeader boardId={boardId} list={list} canEdit={canEdit} />
+        <SortableContext items={list.cards} strategy={verticalListSortingStrategy}>
+          {list.cards.length > 0 && (
+            <ul className="flex flex-col gap-2">
+              {list.cards.map((card) => (
+                <CardItem key={card.id} boardId={boardId} card={card} canEdit={canEdit} />
+              ))}
+            </ul>
+          )}
+        </SortableContext>
+        {canEdit && <AddCard boardId={boardId} listId={list.id} />}
+      </section>
+    </div>
   );
 }

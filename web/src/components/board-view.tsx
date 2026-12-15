@@ -1,11 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AddList } from "@/components/add-list";
+import { BoardCanvas } from "@/components/board-canvas";
 import { BoardHeader } from "@/components/board-header";
 import { BoardNotFound } from "@/components/board-not-found";
 import { ErrorText } from "@/components/error-text";
-import { ListColumn } from "@/components/list-column";
 import { ApiError } from "@/lib/api-client";
 import { boardQuery } from "@/lib/board-query";
 
@@ -25,12 +24,7 @@ export function BoardView({ boardId }: { boardId: string }) {
       <BoardHeader board={board} />
       <ErrorText error={error} />
       {board.lists.length === 0 && !canEdit && <p className="opacity-70">Board này chưa có list nào.</p>}
-      <div className="flex flex-1 items-start gap-4 overflow-x-auto pb-4">
-        {board.lists.map((list) => (
-          <ListColumn key={list.id} boardId={boardId} list={list} canEdit={canEdit} />
-        ))}
-        {canEdit && <AddList boardId={boardId} />}
-      </div>
+      <BoardCanvas boardId={boardId} lists={board.lists} canEdit={canEdit} />
     </>
   );
 }

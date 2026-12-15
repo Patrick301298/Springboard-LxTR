@@ -1,0 +1,75 @@
+"use client";
+
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardCode,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { AddList } from "@/components/add-list";
+import { CardFace } from "@/components/card-face";
+import { ErrorText } from "@/components/error-text";
+import { ListColumn } from "@/components/list-column";
+import { useMoveCard } from "@/hooks/use-board-mutation";
+import { useCardDrag } from "@/hooks/use-card-drag";
+import { cardCollision } from "@/lib/card-collision";
+import { dragAnnouncements, dragInstructions } from "@/lib/drag-announcements";
+import type { BoardList } from "@/types/board";
+
+interface BoardCanvasProps {
+  boardId: string;
+  lists: BoardList[];
+  canEdit: boolean;
+}
+
+export function BoardCanvas({ boardId, lists, canEdit }: BoardCanvasProps) {
+  const move = useMoveCard(boardId);
+  const { shownLists, activeCard, ...handlers } = useCardDrag(lists, move.mutate);
+
+  const sensors = useSensors(
+    // Phải rê 5px mới tính là kéo, để bấm vào card vẫn mở được chi tiết.
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // Trên điện thoại phải giữ một lúc, để vuốt vẫn là cuộn trang.
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
+    // Mặc định Enter cũng nhấc card, nhưng ở đây Enter dùng để mở card.
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: {
+        start: [KeyboardCode.Space],
+        cancel: [KeyboardCode.Esc],
+        end: [KeyboardCode.Space, KeyboardCode.Enter],
+      },
+    }),
+  );
+
+  return (
+    <>
+      <ErrorText error={move.error} />
+      {/* id cố định: nếu để dnd-kit tự sinh thì server và trình duyệt ra hai id khác nhau. */}
+      <DndContext
+        id="board"
+        sensors={sensors}
+        collisionDetection={cardCollision}
+        accessibility={{
+          announcements: dragAnnouncements(shownLists),
+          screenReaderInstructions: dragInstructions,
+        }}
+        {...handlers}
+      >
+        <div className="flex flex-1 gap-4 overflow-x-auto pb-4">
+          {shownLists.map((list) => (
+            <ListColumn key={list.id} boardId={boardId} list={list} canEdit={canEdit} />
+          ))}
+          {canEdit && <AddList boardId={boardId} />}
+        </div>
+        {/* Bản sao bay theo con trỏ, nằm ngoài cột nên không bị vùng cuộn cắt mất. */}
+        <DragOverlay dropAnimation={null}>{activeCard && <CardFace card={activeCard} lifted />}</DragOverlay>
+      </DndContext>
+    </>
+  );
+}

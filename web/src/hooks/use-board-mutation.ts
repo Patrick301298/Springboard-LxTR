@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { requestApi } from "@/lib/api-client";
 import { boardQuery } from "@/lib/board-query";
+import type { CardMove } from "@/lib/move-card";
 import type { BoardList, Card } from "@/types/board";
 
 /**
@@ -40,6 +41,12 @@ export type CardContent = Pick<Card, "title" | "description">;
 export const useUpdateCard = (boardId: string, cardId: string) =>
   useBoardMutation(boardId, (content: CardContent) =>
     requestApi<void>("PUT", `/api/boards/${boardId}/cards/${cardId}`, content),
+  );
+
+/** Không gửi position: server tự tính, vì board đang hiện có thể đã cũ. */
+export const useMoveCard = (boardId: string) =>
+  useBoardMutation(boardId, ({ cardId, listId, previousCardId }: CardMove) =>
+    requestApi<Card>("POST", `/api/boards/${boardId}/cards/${cardId}/move`, { listId, previousCardId }),
   );
 
 export const useDeleteCard = (boardId: string, cardId: string) =>

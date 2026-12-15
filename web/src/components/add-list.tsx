@@ -14,7 +14,7 @@ export function AddList({ boardId }: { boardId: string }) {
   }
 
   return (
-    <div className="w-72 shrink-0 rounded-lg bg-current/5 p-3">
+    <div className="w-72 shrink-0 self-start rounded-lg bg-current/5 p-3">
       {open ? (
         <InlineForm mutation={createList} label="Tên list" submitLabel="Thêm list" maxLength={100} onCancel={close} />
       ) : (
