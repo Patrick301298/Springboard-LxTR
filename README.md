@@ -1,0 +1,70 @@
+# Kanban Realtime
+
+Backend .NET 10 (Clean Architecture, EF Core + Npgsql), frontend Next.js trong `web/`, database PostgreSQL 16 chạy bằng Docker Compose.
+
+## Setup database (lần đầu)
+
+### 1. Tạo file `.env` cho Postgres
+
+```bash
+copy .env.example .env      # macOS/Linux: cp .env.example .env
+```
+
+Mở `.env` và đổi `POSTGRES_PASSWORD`. File `.env` đã được gitignore, không commit.
+
+| Biến | Ý nghĩa | Mặc định trong `.env.example` |
+|---|---|---|
+| `POSTGRES_USER` | User của DB | `kanban` |
+| `POSTGRES_PASSWORD` | Password của DB | `change_me` (phải đổi) |
+| `POSTGRES_DB` | Tên database | `kanban` |
+| `POSTGRES_PORT` | Cổng trên máy host (trong container luôn là 5432) | `5433` |
+
+### 2. Chạy Postgres
+
+```bash
+docker compose up -d
+```
+
+DB chỉ bind vào `127.0.0.1:<POSTGRES_PORT>`, máy khác trong mạng không truy cập được.
+
+### 3. Đặt connection string cho API (user-secrets)
+
+API đọc key `ConnectionStrings:Database` trong `src/Kanban.Infrastructure/DependencyInjection.cs`. Giá trị này **không** nằm trong `appsettings*.json` mà lấy từ dotnet user-secrets, để password không bao giờ vào git.
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Database" "Host=localhost;Port=5433;Database=kanban;Username=kanban;Password=<POSTGRES_PASSWORD trong .env>" --project src/Kanban.Api
+```
+
+Host, port, database, username và password phải khớp với `.env`.
+
+Kiểm tra lại:
+
+```bash
+dotnet user-secrets list --project src/Kanban.Api
+```
+
+User-secrets chỉ được nạp khi `ASPNETCORE_ENVIRONMENT=Development`. `launchSettings.json` đã đặt sẵn giá trị này.
+
+Nếu thiếu connection string, API sẽ báo lỗi `Thiếu ConnectionStrings:Database` ngay khi khởi động.
+
+### 4. Áp dụng migration
+
+```bash
+dotnet ef database update -p src/Kanban.Infrastructure -s src/Kanban.Api
+```
+
+Nếu chưa có công cụ `dotnet ef`: `dotnet tool install --global dotnet-ef`.
+
+### 5. Chạy API
+
+```bash
+dotnet watch run --project src/Kanban.Api
+```
+
+## Integration test
+
+`dotnet test -c Release` (cần Docker đang chạy). Test dùng Testcontainers để tự tạo một Postgres riêng và tự truyền connection string (`tests/Kanban.Api.IntegrationTests/Infrastructure/ApiFixture.cs`), nên không cần user-secrets và không đụng vào DB dev.
+
+## Frontend
+
+Xem [`web/README.md`](web/README.md).
