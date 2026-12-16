@@ -1,0 +1,7 @@
+# Chỉ gửi src/ vào build. Loại hết rồi mở lại, để file mới (nhất là file chứa secret) không tự lọt vào image.
+*
+!src/
+**/bin/
+**/obj/
+**/*.user
+**/appsettings.Development.json

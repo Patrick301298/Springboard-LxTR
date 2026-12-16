@@ -6,6 +6,7 @@ using Kanban.Api.Realtime;
 using Kanban.Application;
 using Kanban.Application.Common.Interfaces;
 using Kanban.Infrastructure;
+using Kanban.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,8 +27,17 @@ builder.Services.AddSingleton<IBoardNotifier, SignalRBoardNotifier>();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+
+// Khi deploy, migration chạy thành một bước riêng trước khi bản mới nhận request. Không tự chạy lúc
+// khởi động: migration lỗi thì deploy dừng lại và bản cũ vẫn phục vụ.
+if (args is ["migrate"])
+{
+    await app.Services.MigrateDatabaseAsync();
+    return;
+}
 
 app.UseExceptionHandler();
 // Thêm body ProblemDetails cho lỗi không có body, ví dụ 401 do thiếu token.
@@ -37,16 +47,16 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
 }
-else
-{
-    // Không bật khi dev: Next.js gọi API qua http, nếu bị chuyển sang https thì Node từ chối
-    // chứng chỉ dev tự ký.
-    app.UseHttpsRedirection();
-}
+
+// Không có UseHttpsRedirection: khi deploy, proxy của nền tảng giữ chứng chỉ, tự chuyển http sang https
+// rồi gọi vào container bằng http.
 
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Chỉ báo process còn sống, cố ý không hỏi DB: nền tảng gọi liên tục sẽ khiến DB serverless không bao giờ
+// được ngủ, và DB lỗi thì khởi động lại API cũng không giúp gì.
+app.MapHealthChecks("/health").AllowAnonymous();
 app.MapControllers();
 app.MapHub<BoardHub>(BoardHub.Path);
 

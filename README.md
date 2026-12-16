@@ -67,7 +67,33 @@ dotnet watch run --project src/Kanban.Api
 
 ## CI
 
-`.github/workflows/ci.yml` chạy khi push lên `master` và khi mở pull request: build và test backend, test, lint và build frontend. Không cần khai báo secret nào.
+`.github/workflows/ci.yml` chạy khi push lên `master` và khi mở pull request: build và test backend, build Docker image của API, test, lint và build frontend. Không cần khai báo secret nào.
+
+## Deploy API
+
+`Dockerfile` tạo một image dùng cho hai lệnh:
+
+| Lệnh | Khi nào chạy |
+|---|---|
+| `dotnet Kanban.Api.dll migrate` | Trước mỗi lần deploy. Áp migration rồi thoát, lỗi thì mã thoát khác 0 |
+| `dotnet Kanban.Api.dll` (mặc định) | Chạy API, nghe HTTP ở cổng 8080 |
+
+Biến môi trường, đặt trong phần secret của nền tảng:
+
+| Biến | Giá trị |
+|---|---|
+| `ConnectionStrings__Database` | Dạng `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`. Npgsql không đọc được dạng `postgresql://...` |
+| `Jwt__Key` | Ít nhất 32 ký tự ngẫu nhiên, khác với khóa khi dev. Tạo bằng `openssl rand -base64 48` |
+
+- Health check: `GET /health`. Chỉ báo API còn sống, không kiểm tra DB.
+- HTTPS do proxy của nền tảng lo, nên phải bật phần chuyển http sang https ở đó.
+- **Chỉ chạy một instance API.** Danh sách người đang xem và các group SignalR nằm trong bộ nhớ, chạy nhiều instance cần thêm backplane (Redis).
+
+Chạy thử trên máy (đặt `JWT_KEY` trong `.env` trước). Lệnh này dùng chung DB dev:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.api.yml up --build
+```
 
 ## Frontend
 

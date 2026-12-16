@@ -28,6 +28,14 @@ jobs:
       # Test chạy migration thật, và EF báo lỗi nếu quên tạo migration cho thay đổi của model.
       - run: dotnet test -c Release --no-build
 
+  # Dockerfile liệt kê từng .csproj, nên thêm project mới mà quên sửa thì lỗi ở đây chứ không phải lúc deploy.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build .
+
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 10

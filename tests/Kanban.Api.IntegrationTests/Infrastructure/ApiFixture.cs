@@ -2,8 +2,6 @@ using Kanban.Api.IntegrationTests.Infrastructure;
 using Kanban.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 
 [assembly: AssemblyFixture(typeof(ApiFixture))]
@@ -46,8 +44,7 @@ public sealed class ApiFixture : IAsyncLifetime
         });
 
         // Chạy migration thật thay vì EnsureCreated, để migration cũng được kiểm tra.
-        await using var scope = _factory.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<KanbanDbContext>().Database.MigrateAsync();
+        await _factory.Services.MigrateDatabaseAsync();
     }
 
     public async ValueTask DisposeAsync()

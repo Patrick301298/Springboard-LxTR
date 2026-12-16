@@ -1,0 +1,25 @@
+# Chạy thử image production của API với Postgres trong docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.api.yml up --build
+# Khi code hằng ngày không cần file này, dùng dotnet watch.
+x-api: &api
+  image: kanban-api
+  build: .
+  environment:
+    ConnectionStrings__Database: Host=db;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    Jwt__Key: ${JWT_KEY:?Thiếu JWT_KEY, xem .env.example}
+
+services:
+  migrate:
+    <<: *api
+    command: ["dotnet", "Kanban.Api.dll", "migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
