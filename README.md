@@ -1,4 +1,6 @@
-# Kanban Realtime
+# Springboard
+
+Bảng Kanban cộng tác thời gian thực: kéo thả card, mọi người trong board thấy thay đổi ngay. Springboard là tên sản phẩm, trong code dùng tên kỹ thuật `Kanban`.
 
 Backend .NET 10 (Clean Architecture, EF Core + Npgsql), frontend Next.js trong `web/`, database PostgreSQL 16 chạy bằng Docker Compose.
 

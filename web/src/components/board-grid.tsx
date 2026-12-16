@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BoardCover } from "@/components/board-cover";
+import { LogoMark } from "@/components/logo";
 import { ROLE_LABELS } from "@/lib/role-labels";
 import type { Board } from "@/types/board";
 
@@ -7,6 +8,7 @@ export function BoardGrid({ boards }: { boards: Board[] }) {
   if (boards.length === 0) {
     return (
       <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-line px-6 py-16 text-center">
+        <LogoMark className="mb-3 size-16" />
         <p className="text-lg font-semibold">Bạn chưa có board nào</p>
         <p className="text-muted">Đặt tên ở ô phía trên để tạo board đầu tiên.</p>
       </div>

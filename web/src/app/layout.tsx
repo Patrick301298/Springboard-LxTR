@@ -3,7 +3,7 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Kanban", template: "%s | Kanban" },
+  title: { default: "Springboard", template: "%s | Springboard" },
   description: "Bảng Kanban cộng tác thời gian thực",
 };
 

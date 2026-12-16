@@ -52,6 +52,6 @@ async function refreshIfNeeded(request: NextRequest) {
 }
 
 export const config = {
-  // Bỏ qua file tĩnh. Bỏ qua cả /api/auth vì các route đó tự set cookie, proxy set thêm sẽ ghi đè lẫn nhau.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth/).*)"],
+  // Bỏ qua file tĩnh, gồm icon và ảnh xem trước link: trang khác tải chúng mà không đăng nhập. Bỏ qua cả /api/auth vì các route đó tự set cookie, proxy set thêm sẽ ghi đè lẫn nhau.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|opengraph-image.png|api/auth/).*)"],
 };

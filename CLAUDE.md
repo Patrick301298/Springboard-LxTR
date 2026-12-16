@@ -1,4 +1,6 @@
-# Kanban Realtime (Trello mini)
+# Springboard (Kanban realtime, Trello mini)
+
+Tên hiển thị là **Springboard**. Namespace, database, cookie và JWT issuer giữ tên kỹ thuật `Kanban`.
 
 Project portfolio cá nhân để đem đi phỏng vấn. Người làm là developer full-stack (React/TS + .NET), làm vào buổi tối và cuối tuần nên cần chia việc thành lát nhỏ, chạy được end-to-end.
 
