@@ -1,5 +1,6 @@
 using FluentValidation;
 using FluentValidation.Results;
+using Kanban.Application.Activities;
 using Kanban.Application.Common.Exceptions;
 using Kanban.Application.Common.Interfaces;
 using Kanban.Domain.Boards;
@@ -11,6 +12,7 @@ namespace Kanban.Application.Members.AddMember;
 public sealed class AddMemberCommandHandler(
     IUserRepository users,
     IMemberRepository members,
+    IActivityRepository activities,
     TimeProvider timeProvider) : IRequestHandler<AddMemberCommand, MemberDto>
 {
     public async Task<MemberDto> Handle(AddMemberCommand request, CancellationToken cancellationToken)
@@ -25,6 +27,9 @@ public sealed class AddMemberCommandHandler(
         {
             throw new ConflictException("Người này đã là thành viên của board.");
         }
+
+        await activities.AddAsync(
+            request.BoardId, new MemberAdded(user.DisplayName, member.Role), cancellationToken);
 
         return new MemberDto(user.Id, user.Email, user.DisplayName, member.Role);
     }

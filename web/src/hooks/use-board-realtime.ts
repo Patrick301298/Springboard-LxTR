@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { activitiesQuery } from "@/lib/activities-query";
 import { openBoardConnection } from "@/lib/board-connection";
 import { boardQuery } from "@/lib/board-query";
 import { coalesce } from "@/lib/coalesce";
@@ -29,6 +30,7 @@ export function useBoardRealtime(boardId: string): BoardRealtime {
       Promise.all([
         queryClient.invalidateQueries(boardQuery(boardId)),
         queryClient.invalidateQueries(membersQuery(boardId)),
+        queryClient.invalidateQueries({ queryKey: activitiesQuery(boardId).queryKey }),
       ]),
     );
 

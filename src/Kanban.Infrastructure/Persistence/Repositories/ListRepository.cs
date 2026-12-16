@@ -10,7 +10,7 @@ internal sealed class ListRepository(KanbanDbContext db) : IListRepository
     public async Task<BoardList?> AppendAsync(
         Guid boardId, Func<string, BoardList> create, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        db.RequireTransaction();
 
         // Khóa dòng board để các lần thêm list vào cùng board chạy lần lượt. Nếu không, hai request
         // song song cùng đọc một position cuối và sinh ra hai khóa trùng nhau.
@@ -33,10 +33,12 @@ internal sealed class ListRepository(KanbanDbContext db) : IListRepository
         var list = create(FractionalIndex.After(last));
         db.Lists.Add(list);
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
 
         return list;
     }
+
+    public Task<string?> FindNameAsync(Guid boardId, Guid listId, CancellationToken cancellationToken) =>
+        Find(boardId, listId).Select(x => x.Name).FirstOrDefaultAsync(cancellationToken);
 
     public async Task<bool> RenameAsync(Guid boardId, Guid listId, string name, CancellationToken cancellationToken) =>
         await Find(boardId, listId)

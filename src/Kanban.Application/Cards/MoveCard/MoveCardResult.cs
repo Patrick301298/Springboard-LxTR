@@ -11,4 +11,5 @@ public enum MoveCardOutcome
 }
 
 /// <param name="Card">Card sau khi di chuyển, chỉ có khi <see cref="MoveCardOutcome.Moved"/>.</param>
-public sealed record MoveCardResult(MoveCardOutcome Outcome, CardDto? Card = null);
+/// <param name="FromListId">List trước khi di chuyển, chỉ có khi <see cref="MoveCardOutcome.Moved"/>.</param>
+public sealed record MoveCardResult(MoveCardOutcome Outcome, CardDto? Card = null, Guid? FromListId = null);

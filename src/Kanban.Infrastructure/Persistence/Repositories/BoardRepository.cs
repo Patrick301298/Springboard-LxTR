@@ -71,6 +71,9 @@ internal sealed class BoardRepository(KanbanDbContext db) : IBoardRepository
             [.. lists.Select(list => new ListDto(list.Id, list.Name, list.Position, [.. cardsByList[list.Id]]))]);
     }
 
+    public Task<string?> FindNameAsync(Guid boardId, CancellationToken cancellationToken) =>
+        db.Boards.Where(x => x.Id == boardId).Select(x => x.Name).FirstOrDefaultAsync(cancellationToken);
+
     public async Task<bool> RenameAsync(Guid boardId, string name, CancellationToken cancellationToken)
     {
         var updated = await db.Boards

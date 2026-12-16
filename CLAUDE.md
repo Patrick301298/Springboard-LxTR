@@ -50,6 +50,7 @@ Quy tắc phụ thuộc: Domain ← Application ← Infrastructure/Api. Domain k
 ## Quy ước code
 **Backend**
 - Mỗi use case một command/query + handler, validator đi kèm bằng FluentValidation.
+- Command làm đổi board chạy trong transaction (`ITransactionalCommand`), handler ghi nhật ký bằng `IActivityRepository` trong cùng transaction đó. Việc báo realtime làm sau khi commit (`IUnitOfWork.AfterCommit`).
 - Controller mỏng, chỉ gọi `IMediator`. Không viết logic nghiệp vụ trong controller.
 - Dùng `async/await` toàn bộ, truyền `CancellationToken`.
 - Lỗi trả về dạng ProblemDetails (RFC 7807).
@@ -75,7 +76,7 @@ Chưa làm: checklist, file đính kèm, comment rich text, email notification.
 - [x] Tuần 2: Next.js login, danh sách board, trang board hiển thị list/card, mời thành viên
 - [x] Tuần 3: kéo thả dnd-kit, fractional indexing, optimistic UI + rollback. Sau đó: assignee, due date, label
 - [x] Tuần 4: SignalR, `clientMutationId`, version/409, presence (giữ trong bộ nhớ, chỉ đúng với một server API)
-- [ ] Tuần 5: activity log, Testcontainers, CI, deploy, README + sơ đồ + demo GIF
+- [ ] Tuần 5: activity log (xong), integration test với Testcontainers (xong); CI, deploy, README + sơ đồ + demo GIF (chưa)
 
 ## Cách làm việc với tôi (quan trọng)
 - Tôi đang **vừa học vừa làm**, mục tiêu là hiểu đủ sâu để trả lời phỏng vấn. Khi đề xuất giải pháp, giải thích ngắn gọn **vì sao** chọn nó và đánh đổi là gì.

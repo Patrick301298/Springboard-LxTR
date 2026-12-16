@@ -1,5 +1,6 @@
 using Kanban.Application.Common.Interfaces;
 using Kanban.Application.Invites;
+using Kanban.Application.Invites.AcceptInvite;
 using Kanban.Domain.Boards;
 using Microsoft.EntityFrameworkCore;
 
@@ -46,13 +47,13 @@ internal sealed class InviteRepository(KanbanDbContext db) : IInviteRepository
                 db.BoardMembers.Any(x => x.BoardId == board.Id && x.UserId == userId) ? board.Id : null))
         .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<Guid?> AcceptAsync(
+    public async Task<AcceptedInvite?> AcceptAsync(
         string token, Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var boardId = await FindUsable(token, now)
-            .Select(x => (Guid?)x.BoardId)
+            .Select(x => x.BoardId)
             .FirstOrDefaultAsync(cancellationToken);
-        if (boardId is null)
+        if (boardId == Guid.Empty)
         {
             return null;
         }
@@ -69,10 +70,14 @@ internal sealed class InviteRepository(KanbanDbContext db) : IInviteRepository
              """,
             cancellationToken);
 
-        return added == 1
-            || await db.BoardMembers.AnyAsync(x => x.BoardId == boardId && x.UserId == userId, cancellationToken)
-                ? boardId
-                : null;
+        if (added == 1)
+        {
+            return new AcceptedInvite(boardId, IsNewMember: true);
+        }
+
+        return await db.BoardMembers.AnyAsync(x => x.BoardId == boardId && x.UserId == userId, cancellationToken)
+            ? new AcceptedInvite(boardId, IsNewMember: false)
+            : null;
     }
 
     private IQueryable<BoardInvite> FindUsable(string token, DateTimeOffset now) =>

@@ -9,6 +9,9 @@ public interface IListRepository
     /// <returns><c>null</c> nếu board không còn tồn tại.</returns>
     Task<BoardList?> AppendAsync(Guid boardId, Func<string, BoardList> create, CancellationToken cancellationToken);
 
+    /// <returns><c>null</c> nếu list không có trong board.</returns>
+    Task<string?> FindNameAsync(Guid boardId, Guid listId, CancellationToken cancellationToken);
+
     /// <returns><c>false</c> nếu list không có trong board.</returns>
     Task<bool> RenameAsync(Guid boardId, Guid listId, string name, CancellationToken cancellationToken);
 

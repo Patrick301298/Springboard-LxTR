@@ -32,7 +32,7 @@ DB chỉ bind vào `127.0.0.1:<POSTGRES_PORT>`, máy khác trong mạng không t
 API đọc key `ConnectionStrings:Database` trong `src/Kanban.Infrastructure/DependencyInjection.cs`. Giá trị này **không** nằm trong `appsettings*.json` mà lấy từ dotnet user-secrets, để password không bao giờ vào git.
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:Database" "Host=localhost;Port=5433;Database=kanban;Username=kanban;Password=<POSTGRES_PASSWORD trong .env>" --project src/Kanban.Api
+dotnet user-secrets set "ConnectionStrings:Database" "Host=127.0.0.1;Port=5433;Database=kanban;Username=kanban;Password=<POSTGRES_PASSWORD trong .env>" --project src/Kanban.Api
 ```
 
 Host, port, database, username và password phải khớp với `.env`.

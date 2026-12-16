@@ -25,7 +25,7 @@ export async function forwardAsUser(request: Request, method: ApiMethod, segment
 
   return withApiErrors(async () =>
     forward(
-      await callApi(`/${segments.join("/")}`, {
+      await callApi(`/${segments.join("/")}${new URL(request.url).search}`, {
         method,
         accessToken,
         mutationId: request.headers.get(MUTATION_ID_HEADER),

@@ -1,4 +1,5 @@
 using Kanban.Application.Invites;
+using Kanban.Application.Invites.AcceptInvite;
 using Kanban.Domain.Boards;
 
 namespace Kanban.Application.Common.Interfaces;
@@ -17,6 +18,7 @@ public interface IInviteRepository
         string token, Guid userId, DateTimeOffset now, CancellationToken cancellationToken);
 
     /// <summary>Người đã là thành viên thì giữ nguyên role.</summary>
-    /// <returns>Id của board, <c>null</c> nếu link không dùng được.</returns>
-    Task<Guid?> AcceptAsync(string token, Guid userId, DateTimeOffset now, CancellationToken cancellationToken);
+    /// <returns><c>null</c> nếu link không dùng được.</returns>
+    Task<AcceptedInvite?> AcceptAsync(
+        string token, Guid userId, DateTimeOffset now, CancellationToken cancellationToken);
 }

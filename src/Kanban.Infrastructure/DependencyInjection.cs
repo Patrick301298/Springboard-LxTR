@@ -30,6 +30,8 @@ public static class DependencyInjection
         services.AddScoped<ILabelRepository, LabelRepository>();
         services.AddScoped<IMemberRepository, MemberRepository>();
         services.AddScoped<IInviteRepository, InviteRepository>();
+        services.AddScoped<IActivityRepository, ActivityRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))

@@ -4,6 +4,7 @@ using Kanban.Application.Cards.UpdateCard;
 using Kanban.Application.Common.Interfaces;
 using Kanban.Domain.Boards;
 using Kanban.Domain.Ordering;
+using Kanban.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -11,10 +12,15 @@ namespace Kanban.Infrastructure.Persistence.Repositories;
 
 internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
 {
+    public Task<CardContent?> FindContentAsync(Guid boardId, Guid cardId, CancellationToken cancellationToken) =>
+        Find(boardId, cardId)
+            .Select(x => new CardContent(x.Title, x.Description, x.DueDate))
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<Card?> AppendAsync(
         Guid boardId, Guid listId, Func<string, Card> create, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        db.RequireTransaction();
 
         // Khóa dòng list, lý do giống ListRepository.AppendAsync. Chỉ khóa một list nên thêm card
         // vào các list khác nhau vẫn chạy song song.
@@ -32,7 +38,6 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
         var card = create(FractionalIndex.After(last));
         db.Cards.Add(card);
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
 
         return card;
     }
@@ -70,7 +75,7 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
     public async Task<MoveCardResult> MoveAsync(
         Guid boardId, Guid cardId, Guid listId, Guid? previousCardId, CancellationToken cancellationToken)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        db.RequireTransaction();
 
         // Khóa board để các lần kéo trong cùng board chạy lần lượt. Nếu chỉ khóa list đích, hai lần kéo
         // ngược chiều giữa hai list mà cùng phải đánh lại khóa có thể chờ nhau (deadlock).
@@ -118,7 +123,7 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
             && string.CompareOrdinal(before, card.Position) < 0
             && (after is null || string.CompareOrdinal(card.Position, after) < 0))
         {
-            return new MoveCardResult(MoveCardOutcome.Moved, card);
+            return new MoveCardResult(MoveCardOutcome.Moved, card, card.ListId);
         }
 
         var position = FractionalIndex.Between(before, after);
@@ -135,8 +140,8 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
             position = (await RebalanceAsync(listId, cancellationToken))[cardId];
         }
 
-        await transaction.CommitAsync(cancellationToken);
-        return new MoveCardResult(MoveCardOutcome.Moved, card with { ListId = listId, Position = position });
+        return new MoveCardResult(
+            MoveCardOutcome.Moved, card with { ListId = listId, Position = position }, card.ListId);
     }
 
     public async Task<bool> DeleteAsync(Guid boardId, Guid cardId, CancellationToken cancellationToken) =>
@@ -154,7 +159,7 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
             """,
             cancellationToken);
 
-    public Task<bool> UnassignAsync(
+    public Task<CardUnlinkOutcome> UnassignAsync(
         Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken) =>
         UnlinkAsync(
             boardId, cardId, db.CardAssignees.Where(x => x.CardId == cardId && x.UserId == userId), cancellationToken);
@@ -169,7 +174,7 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
             $"INSERT INTO card_labels (card_id, label_id) VALUES ({cardId}, {labelId}) ON CONFLICT DO NOTHING",
             cancellationToken);
 
-    public Task<bool> RemoveLabelAsync(
+    public Task<CardUnlinkOutcome> RemoveLabelAsync(
         Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken) =>
         UnlinkAsync(
             boardId, cardId, db.CardLabels.Where(x => x.CardId == cardId && x.LabelId == labelId), cancellationToken);
@@ -195,29 +200,33 @@ internal sealed class CardRepository(KanbanDbContext db) : ICardRepository
 
         try
         {
-            await db.Database.ExecuteSqlAsync(insert, cancellationToken);
-            return CardLinkOutcome.Linked;
+            return await db.Database.ExecuteSqlAsync(insert, cancellationToken) == 1
+                ? CardLinkOutcome.Linked
+                : CardLinkOutcome.AlreadyLinked;
         }
         // Card, thành viên hoặc label bị xóa ngay sau khi kiểm tra ở trên.
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {
-            return await Find(boardId, cardId).AnyAsync(cancellationToken)
-                ? CardLinkOutcome.TargetNotFound
-                : CardLinkOutcome.CardNotFound;
+            // Phân biệt bằng tên khóa ngoại chứ không query lại: sau lỗi, Postgres từ chối mọi câu lệnh
+            // tiếp theo trong cùng transaction.
+            return ex.ConstraintName is CardAssigneeConfiguration.CardForeignKeyName
+                or CardLabelConfiguration.CardForeignKeyName
+                ? CardLinkOutcome.CardNotFound
+                : CardLinkOutcome.TargetNotFound;
         }
     }
 
-    /// <returns><c>false</c> nếu card không có trong board.</returns>
-    private async Task<bool> UnlinkAsync<TLink>(
+    private async Task<CardUnlinkOutcome> UnlinkAsync<TLink>(
         Guid boardId, Guid cardId, IQueryable<TLink> link, CancellationToken cancellationToken)
     {
         if (!await Find(boardId, cardId).AnyAsync(cancellationToken))
         {
-            return false;
+            return CardUnlinkOutcome.CardNotFound;
         }
 
-        await link.ExecuteDeleteAsync(cancellationToken);
-        return true;
+        return await link.ExecuteDeleteAsync(cancellationToken) == 1
+            ? CardUnlinkOutcome.Unlinked
+            : CardUnlinkOutcome.NotLinked;
     }
 
     /// <returns><c>false</c> nếu list không có trong board.</returns>

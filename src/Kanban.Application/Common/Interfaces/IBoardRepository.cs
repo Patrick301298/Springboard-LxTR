@@ -14,6 +14,8 @@ public interface IBoardRepository
 
     Task<BoardDetailsDto?> FindForUserAsync(Guid boardId, Guid userId, CancellationToken cancellationToken);
 
+    Task<string?> FindNameAsync(Guid boardId, CancellationToken cancellationToken);
+
     /// <returns><c>false</c> nếu board không còn tồn tại.</returns>
     Task<bool> RenameAsync(Guid boardId, string name, CancellationToken cancellationToken);
 

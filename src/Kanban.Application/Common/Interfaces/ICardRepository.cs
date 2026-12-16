@@ -8,6 +8,9 @@ namespace Kanban.Application.Common.Interfaces;
 /// <summary>Mọi thao tác đều lọc theo <c>boardId</c>, vì quyền được kiểm tra theo board đó.</summary>
 public interface ICardRepository
 {
+    /// <returns><c>null</c> nếu card không có trong board.</returns>
+    Task<CardContent?> FindContentAsync(Guid boardId, Guid cardId, CancellationToken cancellationToken);
+
     /// <summary>Thêm card vào cuối list. <paramref name="create"/> nhận position đã cấp.</summary>
     /// <returns><c>null</c> nếu list không có trong board.</returns>
     Task<Card?> AppendAsync(
@@ -32,11 +35,11 @@ public interface ICardRepository
 
     Task<CardLinkOutcome> AssignAsync(Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken);
 
-    /// <returns><c>false</c> nếu card không có trong board.</returns>
-    Task<bool> UnassignAsync(Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken);
+    Task<CardUnlinkOutcome> UnassignAsync(
+        Guid boardId, Guid cardId, Guid userId, CancellationToken cancellationToken);
 
     Task<CardLinkOutcome> AddLabelAsync(Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken);
 
-    /// <returns><c>false</c> nếu card không có trong board.</returns>
-    Task<bool> RemoveLabelAsync(Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken);
+    Task<CardUnlinkOutcome> RemoveLabelAsync(
+        Guid boardId, Guid cardId, Guid labelId, CancellationToken cancellationToken);
 }
