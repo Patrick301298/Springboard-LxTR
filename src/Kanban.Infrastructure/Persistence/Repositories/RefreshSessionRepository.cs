@@ -22,7 +22,12 @@ internal sealed class RefreshSessionRepository(KanbanDbContext db) : IRefreshSes
     {
         var updated = await db.RefreshSessions
             .Where(x => x.Id == id && x.SecretHash == currentHash && x.RevokedAt == null && x.ExpiresAt > now)
-            .ExecuteUpdateAsync(s => s.SetProperty(x => x.SecretHash, newHash), cancellationToken);
+            .ExecuteUpdateAsync(
+                s => s
+                    .SetProperty(x => x.SecretHash, newHash)
+                    .SetProperty(x => x.PreviousSecretHash, currentHash)
+                    .SetProperty(x => x.RotatedAt, now),
+                cancellationToken);
 
         return updated == 1;
     }

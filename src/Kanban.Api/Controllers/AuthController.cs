@@ -35,7 +35,7 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("refresh")]
-    [ProducesResponseType<AuthResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<RefreshResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Refresh(RefreshCommand command, CancellationToken cancellationToken) =>
         Ok(await mediator.Send(command, cancellationToken));
