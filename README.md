@@ -65,6 +65,10 @@ dotnet watch run --project src/Kanban.Api
 
 `dotnet test -c Release` (cần Docker đang chạy). Test dùng Testcontainers để tự tạo một Postgres riêng và tự truyền connection string (`tests/Kanban.Api.IntegrationTests/Infrastructure/ApiFixture.cs`), nên không cần user-secrets và không đụng vào DB dev.
 
+## CI
+
+`.github/workflows/ci.yml` chạy khi push lên `master` và khi mở pull request: build và test backend, test, lint và build frontend. Không cần khai báo secret nào.
+
 ## Frontend
 
 Xem [`web/README.md`](web/README.md).
